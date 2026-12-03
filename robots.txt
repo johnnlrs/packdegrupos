@@ -1,4 +1,17 @@
 # Pack de Grupos: regras gerais de rastreamento.
+# ChatGPT Search: permitir descoberta das páginas públicas.
+User-agent: OAI-SearchBot
+Allow: /
+
+# Visitas iniciadas por usuários no ChatGPT.
+User-agent: ChatGPT-User
+Allow: /
+
+# Não permitir rastreamento para possível treinamento de modelos.
+User-agent: GPTBot
+Disallow: /
+
+# Demais mecanismos de busca e robôs.
 User-agent: *
 Allow: /
 
