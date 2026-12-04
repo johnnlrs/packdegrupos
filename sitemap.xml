@@ -6,5 +6,10 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  <!-- Adicione outros blocos <url> apenas para páginas reais que existam no site -->
+  <url>
+    <loc>https://packdegrupos.vercel.app/grupos-de-whatsapp-por-estado.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
