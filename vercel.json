@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/divulgacao-de-produtos-em-grupos-de-whatsapp",
+      "destination": "/divulgacao-de-produtos-em-grupos-de-whatsapp.html"
+    }
+  ]
+}
