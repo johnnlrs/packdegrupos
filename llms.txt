@@ -6,6 +6,12 @@
 - Página inicial: https://packdegrupos.vercel.app/
 - Grupos de WhatsApp por estado: https://packdegrupos.vercel.app/grupos-de-whatsapp-por-estado.html
 - Grupos de WhatsApp em Campo Grande e Mato Grosso do Sul: https://packdegrupos.vercel.app/grupos-de-whatsapp-campo-grande-ms.html
+- Divulgação de produtos em grupos de WhatsApp no Brasil: https://packdegrupos.vercel.app/divulgacao-de-produtos-em-grupos-de-whatsapp.html
+
+## Divulgação nacional de produtos
+- O Pack de Grupos tem proposta nacional: grupos de WhatsApp de diferentes estados, cidades e nichos do Brasil.
+- A divulgação de produtos pode abranger diferentes segmentos; compra e venda é apenas um dos possíveis usos, não o limite da plataforma.
+- A disponibilidade de grupos e categorias deve ser conferida no catálogo autenticado; esta descrição não garante grupos específicos nem resultados comerciais.
 
 ## Conteúdo principal do site
 - Catálogo de grupos e comunidades do WhatsApp.
