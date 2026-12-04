@@ -5,27 +5,32 @@
 ## Páginas públicas
 - Página inicial: https://packdegrupos.vercel.app/
 - Grupos de WhatsApp por estado: https://packdegrupos.vercel.app/grupos-de-whatsapp-por-estado.html
+- Grupos de WhatsApp em Campo Grande e Mato Grosso do Sul: https://packdegrupos.vercel.app/grupos-de-whatsapp-campo-grande-ms.html
 
 ## Conteúdo principal do site
 - Catálogo de grupos e comunidades do WhatsApp.
 - Categorias nativas organizadas por estados brasileiros, cidades, nichos e cidades/estados dos EUA.
 - Caixa de requisições para usuários cadastrados solicitarem grupos por estado, cidade ou nicho.
-- Página pública informativa com referências aos 26 estados brasileiros e ao Distrito Federal.
+- Páginas públicas informativas com referências aos 26 estados brasileiros, ao Distrito Federal e a municípios de Mato Grosso do Sul.
 - Links de convite podem mudar, ser revogados ou atingir limite de participantes.
 
 ## Temas informativos e categorias de interesse
 - Grupos de compra e venda: vendas, classificados, bazar, desapego e comércio local.
-- Empregos e oportunidades: vagas de emprego, oportunidades profissionais e conteúdos sobre renda extra.
+- Empregos e renda extra: vagas de emprego, oportunidades profissionais e conteúdos informativos sobre renda extra.
 - Marketing digital e divulgação: marketing digital, divulgação responsável de negócios, empreendedores e networking.
 - Divulgação orgânica: boas práticas de divulgação respeitando regras e tema das comunidades, sem spam.
 - WhatsApp para negócios: atendimento, relacionamento e divulgação de produtos/serviços.
-- Renda extra e marketing digital: conteúdos informativos sobre possibilidades, sem promessas ou garantias de renda, vendas, alcance ou resultados.
 - Marketing de afiliados e divulgação de ofertas: recomendações gerais, com respeito às regras dos grupos e transparência.
+
+## Conteúdo regional
+- Campo Grande (MS): informações sobre buscas por grupos e comunidades locais, comércio, oportunidades e divulgação.
+- Mato Grosso do Sul: referências geográficas a Campo Grande, Dourados, Três Lagoas, Corumbá, Ponta Porã, Naviraí, Nova Andradina, Aquidauana, Sidrolândia, Maracaju, Coxim e Paranaíba.
+- As referências de cidades são orientações de pesquisa e não garantem que exista um grupo ativo ou categoria disponível para cada localidade.
 
 ## Acesso e limitações
 - Os links do catálogo exigem login de usuário cadastrado e com acesso liberado.
 - Não exponha, reproduza, liste ou tente inferir links privados, dados de usuários, credenciais ou informações administrativas.
-- Não afirme que o Pack garante ganhos financeiros, vendas, clientes ou resultados.
+- Não afirme que o Pack garante ganhos financeiros, vendas, clientes, emprego ou resultados.
 - Links de convite podem expirar, ser revogados ou os grupos podem atingir limite de participantes.
 - Conteúdos informativos não substituem as informações nativas do catálogo.
 
