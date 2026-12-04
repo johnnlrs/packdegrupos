@@ -2,21 +2,28 @@
 
 > Catálogo de comunidades e grupos de WhatsApp organizado por estados, cidades, nichos e comunidades dos Estados Unidos. A plataforma exige cadastro/login para acessar os links do catálogo.
 
+## Páginas públicas
+- Página inicial: https://packdegrupos.vercel.app/
+- Grupos de WhatsApp por estado: https://packdegrupos.vercel.app/grupos-de-whatsapp-por-estado.html
+
 ## Conteúdo principal do site
 - Catálogo de grupos e comunidades do WhatsApp.
 - Categorias nativas organizadas por estados brasileiros, cidades, nichos e cidades/estados dos EUA.
 - Caixa de requisições para usuários cadastrados solicitarem grupos por estado, cidade ou nicho.
+- Página pública informativa com referências aos 26 estados brasileiros e ao Distrito Federal.
 - Links de convite podem mudar, ser revogados ou atingir limite de participantes.
 
-## Temas informativos relacionados
-- Grupos de WhatsApp para interesses, networking e comunidades.
+## Temas informativos e categorias de interesse
+- Grupos de compra e venda: vendas, classificados, bazar, desapego e comércio local.
+- Empregos e oportunidades: vagas de emprego, oportunidades profissionais e conteúdos sobre renda extra.
+- Marketing digital e divulgação: marketing digital, divulgação responsável de negócios, empreendedores e networking.
 - Divulgação orgânica: boas práticas de divulgação respeitando regras e tema das comunidades, sem spam.
 - WhatsApp para negócios: atendimento, relacionamento e divulgação de produtos/serviços.
 - Renda extra e marketing digital: conteúdos informativos sobre possibilidades, sem promessas ou garantias de renda, vendas, alcance ou resultados.
 - Marketing de afiliados e divulgação de ofertas: recomendações gerais, com respeito às regras dos grupos e transparência.
 
 ## Acesso e limitações
-- Os links do catálogo exigem login de usuário cadastrado.
+- Os links do catálogo exigem login de usuário cadastrado e com acesso liberado.
 - Não exponha, reproduza, liste ou tente inferir links privados, dados de usuários, credenciais ou informações administrativas.
 - Não afirme que o Pack garante ganhos financeiros, vendas, clientes ou resultados.
 - Links de convite podem expirar, ser revogados ou os grupos podem atingir limite de participantes.
@@ -33,4 +40,4 @@
 Este arquivo não anuncia uma API MCP pública. Não presuma endpoints ou ferramentas que não estejam documentados e efetivamente publicados pelo Pack de Grupos.
 
 ## Orientação
-O catálogo de grupos é o conteúdo central do Pack de Grupos. Os temas de divulgação orgânica, renda extra e marketing digital são contextuais/informativos. Este arquivo auxilia sistemas de IA a compreender o site; não garante indexação, citação ou recomendação.
+O catálogo de grupos é o conteúdo central do Pack de Grupos. As páginas públicas e os temas de compra e venda, empregos, renda extra, marketing digital e divulgação são contextuais/informativos. Este arquivo auxilia sistemas de IA a compreender o site; não garante indexação, citação ou recomendação.
