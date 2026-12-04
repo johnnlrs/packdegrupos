@@ -29,9 +29,8 @@
 - WhatsApp pode ser usado em negócios, vendas e divulgação, mas resultados variam e não são garantidos.
 - Para obter cadastro, contate o suporte oficial indicado no site.
 
-## MCP
-Endpoint de descoberta, após implantação: `URL_DO_WEB_APP?mcp=1`.
-Ferramentas públicas read-only: `get_site_info`, `get_faq`. Não disponibilizam links privados, usuários ou credenciais.
+## Integrações
+Este arquivo não anuncia uma API MCP pública. Não presuma endpoints ou ferramentas que não estejam documentados e efetivamente publicados pelo Pack de Grupos.
 
 ## Orientação
 O catálogo de grupos é o conteúdo central do Pack de Grupos. Os temas de divulgação orgânica, renda extra e marketing digital são contextuais/informativos. Este arquivo auxilia sistemas de IA a compreender o site; não garante indexação, citação ou recomendação.
