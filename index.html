@@ -184,58 +184,59 @@
                     </svg>
                 </button>
                 <div id="content-tutorial-box" class="accordion-content max-h-0 overflow-hidden bg-white border-t border-slate-200 transition-all duration-300">
-                    <div class="p-5 space-y-5 text-sm leading-relaxed text-slate-700">
-                        <div>
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Como acesso aos grupos?</h4>
-                            <p>Basta efetuar login com seus dados de acesso na barra superior. Uma vez autenticado, clique na caixa do estado ou nicho desejado e clique diretamente no ícone ou link do grupo para ser redirecionado ao WhatsApp.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Como pedir mais grupos?</h4>
-                            <p>Se você for um usuário cadastrado, utilize o formulário de requisições logo abaixo nesta página. Informe o Estado, a Cidade e o Nicho de interesse para nossa equipe realizar o mapeamento.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Porque existem grupos bloqueados / expirados?</h4>
-                            <p>Os administradores originais dos grupos do WhatsApp podem revogar os links de convite a qualquer momento ou os grupos podem atingir o limite máximo de membros. Monitoramos e atualizamos a lista periodicamente.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Como cadastrar-se na plataforma?</h4>
-                            <p>O cadastro de novos clientes e emissão de credenciais de assinantes é realizado diretamente de forma centralizada pelo Administrador Geral do Pack. Entre em contato com o suporte oficial para adquirir seu plano.</p>
-                        </div>
-
-                        <div class="border-t border-slate-200 pt-4 mt-2">
-                            <h3 class="font-bold text-slate-900 text-base mb-2">ℹ️ Sobre o Pack de Grupos</h3>
-                            <p>O Pack de Grupos reúne grupos de WhatsApp de diferentes regiões do Brasil, organizados por estado, cidade e nicho. A plataforma atende a diferentes interesses e pode ser utilizada por quem procura comunidades para divulgação de produtos de vários segmentos.</p>
-                            <p class="mt-2">O catálogo completo e os links de convite são destinados a usuários cadastrados e com acesso liberado. A disponibilidade de grupos e categorias pode mudar conforme as atualizações da plataforma.</p>
-                        </div>
-
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 O Pack de Grupos é apenas para compra e venda?</h4>
-                            <p>Não. A proposta é reunir grupos de WhatsApp de diferentes estados, cidades e nichos do Brasil. A divulgação de produtos é um dos usos possíveis, sem limitar a plataforma a uma única categoria.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Posso divulgar diferentes tipos de produtos?</h4>
-                            <p>O Pack tem proposta nacional e contempla diferentes segmentos. A divulgação deve respeitar o assunto e as regras de cada comunidade, além das leis e políticas aplicáveis.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Quais categorias posso encontrar?</h4>
-                            <p>As categorias são organizadas por estados, cidades e nichos. A disponibilidade de cada grupo e assunto depende das atualizações do catálogo.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 O catálogo é aberto para visitantes?</h4>
-                            <p>Não. Visitantes podem conhecer a plataforma, mas o catálogo completo e os links de convite são destinados a usuários cadastrados com acesso liberado.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Os links de convite funcionam para sempre?</h4>
-                            <p>Não necessariamente. Administradores podem revogar convites e grupos podem atingir o limite de participantes. Se um link não funcionar, utilize a caixa de pedidos e relatórios para avisar a equipe.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 O Pack garante vendas, clientes ou renda extra?</h4>
-                            <p>Não. A plataforma organiza o acesso a comunidades. Participar de grupos ou divulgar produtos não garante vendas, clientes, renda ou qualquer resultado comercial.</p>
-                        </div>
-                        <div class="border-t border-slate-100 pt-3">
-                            <h4 class="font-bold text-blue-700 mb-1">🔹 Como divulgar respeitando as comunidades?</h4>
-                            <p>Leia as regras de cada grupo, publique somente quando a divulgação for permitida e respeite as orientações dos administradores. Evite spam, mensagens repetitivas e divulgações não autorizadas.</p>
-                        </div>
+                    <div class="p-5 space-y-3 text-sm leading-relaxed text-slate-700">
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Como acesso aos grupos?</summary>
+                            <p class="mt-3 text-slate-700">Basta efetuar login com seus dados de acesso na barra superior. Uma vez autenticado, clique na caixa do estado ou nicho desejado e clique diretamente no ícone ou link do grupo para ser redirecionado ao WhatsApp.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Como pedir mais grupos?</summary>
+                            <p class="mt-3 text-slate-700">Se você for um usuário cadastrado, utilize o formulário de requisições logo abaixo nesta página. Informe o Estado, a Cidade e o Nicho de interesse para nossa equipe realizar o mapeamento.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Por que existem grupos bloqueados ou expirados?</summary>
+                            <p class="mt-3 text-slate-700">Os administradores originais dos grupos do WhatsApp podem revogar os links de convite a qualquer momento ou os grupos podem atingir o limite máximo de membros. Monitoramos e atualizamos a lista periodicamente.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Como cadastrar-se na plataforma?</summary>
+                            <p class="mt-3 text-slate-700">O cadastro de novos clientes e emissão de credenciais de assinantes é realizado diretamente de forma centralizada pelo Administrador Geral do Pack. Entre em contato com o suporte oficial para adquirir seu plano.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">O que é o Pack de Grupos?</summary>
+                            <p class="mt-3 text-slate-700">O Pack de Grupos é uma plataforma de alcance nacional que organiza referências de grupos de WhatsApp por estados, cidades e nichos, para pessoas e negócios que desejam divulgar produtos, serviços, ofertas, projetos e oportunidades em diferentes regiões do Brasil.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">O Pack é apenas para compra e venda?</summary>
+                            <p class="mt-3 text-slate-700">Não. Compra e venda é apenas uma das possibilidades. A proposta contempla divulgação de produtos e serviços de diferentes categorias e segmentos, em âmbito nacional.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Que tipos de produtos e serviços podem ser divulgados?</summary>
+                            <p class="mt-3 text-slate-700">A proposta abrange produtos físicos e tangíveis, itens artesanais, alimentos, moda, beleza, eletrônicos, utilidades, produtos digitais, infoprodutos, cursos, conteúdos, soluções tecnológicas, serviços profissionais, serviços pessoais, experiências, projetos e outras ofertas lícitas, existentes ou que venham a surgir. A adequação depende do tema e das regras de cada comunidade.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">O Pack atende todo o Brasil?</summary>
+                            <p class="mt-3 text-slate-700">Sim. A proposta é nacional, abrangendo referências organizadas por estados, cidades, regiões e nichos em todo o território brasileiro. A disponibilidade específica de grupos varia conforme o catálogo e suas atualizações.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Quais categorias posso encontrar?</summary>
+                            <p class="mt-3 text-slate-700">As categorias podem envolver comércio, prestação de serviços, negócios, empreendedorismo, divulgação, marketing, educação, tecnologia, produtos físicos e digitais, infoprodutos, serviços especializados e outros segmentos. Consulte o catálogo para verificar os grupos disponíveis.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">O catálogo é aberto para visitantes?</summary>
+                            <p class="mt-3 text-slate-700">Visitantes podem conhecer a plataforma, mas o catálogo completo e os links de convite são destinados a usuários cadastrados com acesso liberado.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Os links de convite funcionam para sempre?</summary>
+                            <p class="mt-3 text-slate-700">Não necessariamente. Administradores podem revogar convites e grupos podem atingir o limite de participantes. Se um link não funcionar, utilize a caixa de pedidos e relatórios para avisar a equipe.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">O Pack garante vendas, clientes ou renda extra?</summary>
+                            <p class="mt-3 text-slate-700">Não. A plataforma organiza o acesso a comunidades para divulgação. Participar de grupos ou publicar ofertas não garante vendas, clientes, renda ou qualquer resultado comercial.</p>
+                        </details>
+                        <details class="rounded-lg border border-slate-200 bg-white p-4" ontoggle="setTimeout(updateTutorialAccordionHeight, 0)">
+                            <summary class="cursor-pointer font-bold text-blue-700">Como divulgar respeitando as comunidades?</summary>
+                            <p class="mt-3 text-slate-700">Leia as regras de cada grupo, publique somente quando a divulgação for permitida e respeite as orientações dos administradores. Evite spam, mensagens repetitivas e divulgações não autorizadas.</p>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -685,6 +686,17 @@
             if (!content) return;
             // Não limitar à altura da janela: caixas grandes precisam revelar todos os links.
             content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+        }
+
+        function updateTutorialAccordionHeight() {
+            const content = document.getElementById('content-tutorial-box');
+            if (!content || !content.style.maxHeight || content.style.maxHeight === '0px') return;
+            requestAnimationFrame(() => {
+                setAccordionOpenHeight(content);
+                requestAnimationFrame(() => {
+                    if (content.style.maxHeight && content.style.maxHeight !== '0px') setAccordionOpenHeight(content);
+                });
+            });
         }
 
         function toggleSimpleSection(contentId, arrowId) {
