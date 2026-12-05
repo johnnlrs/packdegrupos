@@ -13,7 +13,10 @@ module.exports = async function handler(req, res) {
           blocks: data.blocks || [], links: {}, linkCounts: buildLinkCounts(data.links || {}), users: []
         });
       }
-      const { profile, data } = await requirePackProfile(req, ['admin', 'active', 'on_hold']);
+      const { profile, data } = await requirePackProfile(req, ['admin', 'active', 'on_hold', 'pending']);
+      if (profile.role === 'pending') {
+        return res.status(200).json({ status: 'success', hasData: true, revision: data.revision, user: safeProfile(profile), blocks: [], links: {}, users: [] });
+      }
       if (profile.role === 'on_hold') {
         return res.status(200).json({ status: 'success', hasData: true, revision: data.revision, user: safeProfile(profile), blocks: [], links: {}, users: [] });
       }
