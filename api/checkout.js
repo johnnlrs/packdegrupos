@@ -58,7 +58,7 @@ module.exports = async function handler(req, res) {
       },
       auto_return: 'approved',
       payment_methods: { installments: 1 },
-      statement_descriptor: 'PACK DE GRUPOS'
+      statement_descriptor: 'PACKGRUPOS'
     };
 
     const response = await fetch('https://api.mercadopago.com/checkout/preferences', {
