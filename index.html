@@ -100,6 +100,9 @@
                 <button type="button" onclick="handleLogin()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-1.5 rounded transition shadow">
                     Entrar
                 </button>
+                <button type="button" onclick="openRegistrationModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded transition shadow">
+                    Criar conta
+                </button>
             </div>
 
             <!-- Dados da Sessão Ativa -->
@@ -172,6 +175,18 @@
 
             <!-- CONTEÚDO DINÂMICO DE BLOCOS -->
             <div id="dynamic-blocks-container" class="space-y-6"></div>
+            <section id="pending-access-panel" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
+                <div class="max-w-xl mx-auto text-center">
+                    <div class="text-4xl mb-3">🔐</div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Finalize seu acesso ao Pack de Grupos</h2>
+                    <p class="text-sm text-slate-600 mt-2">Seu cadastro foi criado. Para liberar o catálogo privado, conclua o pagamento único do acesso vitalício.</p>
+                    <p class="text-3xl font-black text-slate-900 mt-4">R$ 54,90 <span class="text-sm font-semibold text-slate-500">pagamento único</span></p>
+                    <p class="text-xs text-slate-500 mt-1">Sem mensalidade e sem renovação automática.</p>
+                    <button type="button" onclick="startCheckout()" class="w-full sm:w-auto mt-5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl shadow transition">Pagar com Mercado Pago</button>
+                    <p class="text-xs text-slate-500 mt-3">Prefere atendimento pelo WhatsApp? <a class="text-emerald-700 font-bold underline" href="https://wa.me/5567981242187?text=Ol%C3%A1%2C%20quero%20adquirir%20o%20acesso%20vital%C3%ADcio%20ao%20Pack%20de%20Grupos." target="_blank" rel="noopener noreferrer">Fale com o suporte</a>.</p>
+                    <p class="text-xs text-slate-500 mt-2">Se já pagou, aguarde a confirmação automática ou atualize esta página.</p>
+                </div>
+            </section>
 
             <!-- CENTRAL DE TUTORIAIS -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -408,6 +423,36 @@
         </div>
     </div>
 
+    <!-- CADASTRO E COMPRA DO ACESSO VITALÍCIO -->
+    <div id="registration-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-6">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pack de Grupos</p>
+                    <h2 class="text-xl font-black text-slate-900 mt-1">Criar minha conta</h2>
+                    <p class="text-sm text-slate-600 mt-1">Acesso vitalício por pagamento único de R$ 54,90.</p>
+                </div>
+                <button type="button" onclick="closeRegistrationModal()" class="text-slate-400 hover:text-slate-800 text-2xl leading-none" aria-label="Fechar">×</button>
+            </div>
+            <form id="registration-form" class="space-y-3 mt-5" onsubmit="handleRegistration(event)">
+                <label class="block text-xs font-bold text-slate-700">Nome completo
+                    <input id="register-name" required maxlength="100" autocomplete="name" class="mt-1 w-full text-sm px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </label>
+                <label class="block text-xs font-bold text-slate-700">E-mail
+                    <input id="register-email" type="email" required autocomplete="email" class="mt-1 w-full text-sm px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </label>
+                <label class="block text-xs font-bold text-slate-700">WhatsApp com DDD
+                    <input id="register-whatsapp" required maxlength="40" autocomplete="tel" placeholder="Ex.: 67999999999" class="mt-1 w-full text-sm px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </label>
+                <label class="block text-xs font-bold text-slate-700">Crie uma senha (mínimo 8 caracteres)
+                    <input id="register-password" type="password" required minlength="8" autocomplete="new-password" class="mt-1 w-full text-sm px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </label>
+                <button id="register-submit" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow transition">Criar conta e continuar para pagamento</button>
+            </form>
+            <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">A conta ficará com acesso restrito até a confirmação do pagamento. O pagamento é processado no ambiente seguro do Mercado Pago.</p>
+        </div>
+    </div>
+
     <script>
         let sessionRole = 'guest'; 
         let loggedUserLabel = '';
@@ -624,6 +669,75 @@
             }
         }
 
+        function openRegistrationModal() {
+            const modal = document.getElementById('registration-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRegistrationModal() {
+            const modal = document.getElementById('registration-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleRegistration(event) {
+            event.preventDefault();
+            const button = document.getElementById('register-submit');
+            const payload = {
+                name: document.getElementById('register-name').value.trim(),
+                email: document.getElementById('register-email').value.trim().toLowerCase(),
+                whatsapp: document.getElementById('register-whatsapp').value.trim(),
+                password: document.getElementById('register-password').value
+            };
+            button.disabled = true;
+            button.textContent = 'Criando cadastro...';
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    cache: 'no-store'
+                });
+                const result = await response.json();
+                if (!response.ok || result.status !== 'success') throw new Error(result.message || 'Não foi possível criar a conta.');
+                await auth.signInWithEmailAndPassword(payload.email, payload.password);
+                document.getElementById('registration-form').reset();
+                closeRegistrationModal();
+                showToast('Cadastro criado. Abrindo o pagamento seguro...', '✅');
+                await startCheckout();
+            } catch (error) {
+                showToast(error.message || 'Falha no cadastro. Confira os dados.', '❌');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Criar conta e continuar para pagamento';
+            }
+        }
+
+        async function startCheckout() {
+            try {
+                if (!auth.currentUser) {
+                    openRegistrationModal();
+                    showToast('Entre na sua conta ou crie um cadastro para continuar.', '⚠️');
+                    return;
+                }
+                showToast('Preparando checkout do Mercado Pago...', '⏳');
+                const result = await apiRequest('/api/checkout', {
+                    method: 'POST',
+                    body: JSON.stringify({})
+                });
+                if (result.alreadyPaid) {
+                    await fetchCloudData();
+                    showToast('Seu acesso vitalício já está liberado!', '✅');
+                    return;
+                }
+                if (!result.checkoutUrl) throw new Error('O link de pagamento não foi retornado.');
+                window.location.assign(result.checkoutUrl);
+            } catch (error) {
+                showToast(error.message || 'Não foi possível abrir o pagamento.', '❌');
+            }
+        }
+
         async function handleLogout() {
             try { await auth.signOut(); showToast('Logout efetuado com sucesso.', 'ℹ️'); }
             catch (error) { showToast('Não foi possível sair da conta: ' + error.message, '❌'); }
@@ -633,6 +747,8 @@
             const mainArea = document.getElementById('main-content-area');
             const sidebarAdmin = document.getElementById('sidebar-admin-area');
             const holdBanner = document.getElementById('hold-banner');
+            const pendingPanel = document.getElementById('pending-access-panel');
+            const dynamicBlocks = document.getElementById('dynamic-blocks-container');
             const authForms = document.getElementById('auth-forms-container');
             const authLogout = document.getElementById('auth-logout-container');
             const statusIndicator = document.getElementById('auth-status-indicator');
@@ -663,12 +779,19 @@
                     document.getElementById('welcome-user-text').innerText = `👤 Assinante: ${loggedUserLabel}`;
                 } else if (sessionRole === 'on_hold') {
                     statusIndicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-bounce";
-                    statusText.innerText = "Assinatura Pausada (Bloqueado)";
+                    statusText.innerText = "Acesso Pausado (Bloqueado)";
                     statusText.className = "text-amber-400 font-bold";
                     document.getElementById('welcome-user-text').innerText = `⏳ Suspenso: ${loggedUserLabel}`;
+                } else if (sessionRole === 'pending') {
+                    statusIndicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+                    statusText.innerText = "Pagamento Pendente";
+                    statusText.className = "text-amber-300 font-bold";
+                    document.getElementById('welcome-user-text').innerText = `🛒 Cadastro: ${loggedUserLabel}`;
                 }
             }
 
+            if (pendingPanel) pendingPanel.classList.toggle('hidden', sessionRole !== 'pending');
+            if (dynamicBlocks) dynamicBlocks.classList.toggle('hidden', sessionRole === 'pending');
             if (sessionRole === 'admin') {
                 sidebarAdmin.classList.remove('hidden');
                 mainArea.className = "lg:col-span-2 space-y-6 transition-all duration-300";
@@ -768,6 +891,10 @@
         }
 
         function toggleAccordion(id) {
+            if (sessionRole === 'pending') {
+                showToast("Conclua o pagamento para liberar o catálogo.", "🔒");
+                return;
+            }
             if (sessionRole === 'guest') {
                 showLockModal();
                 return;
@@ -1463,7 +1590,9 @@
                 const item = document.createElement('div');
                 item.className = "flex items-center justify-between p-2.5 hover:bg-slate-50 transition gap-2 min-w-0";
                 
-                let statusBadge = usr.role === 'on_hold' 
+                let statusBadge = usr.role === 'pending'
+                    ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Pagamento pendente</span>`
+                    : usr.role === 'on_hold'
                     ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Pausado</span>`
                     : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Ativo</span>`;
 
