@@ -10,7 +10,8 @@ module.exports = async function handler(req, res) {
         const data = await callAppsScript({ action: 'get_data' });
         return res.status(200).json({
           status: 'success', hasData: data.hasData, revision: data.revision,
-          blocks: data.blocks || [], links: {}, linkCounts: buildLinkCounts(data.links || {}), users: []
+          blocks: data.blocks || [], links: {}, linkCounts: buildLinkCounts(data.links || {}),
+          catalogPreview: buildCatalogPreview(data.blocks || [], data.links || {}), users: []
         });
       }
       const { profile, data } = await requirePackProfile(req, ['admin', 'active', 'on_hold', 'pending']);
@@ -52,6 +53,34 @@ function buildLinkCounts(links) {
     counts[blockId] = stateCount + cityCount;
   }
   return counts;
+}
+
+function buildCatalogPreview(blocks, links) {
+  const preview = {};
+  for (const block of Array.isArray(blocks) ? blocks : []) {
+    const source = links && links[block.id] ? links[block.id] : {};
+    let linkNumber = 0;
+    const cleanItems = (items) => (Array.isArray(items) ? items : []).reduce((result, item) => {
+      if (!item || item.type === 'title') {
+        if (item && item.type === 'title') result.push({ type: 'title', text: String(item.text || '').slice(0, 160) });
+        return result;
+      }
+      if (item.type === 'link') {
+        linkNumber += 1;
+        result.push({ type: 'link', label: String(item.label || '').trim().slice(0, 160) || `Grupo ${linkNumber}` });
+      }
+      return result;
+    }, []);
+    preview[block.id] = {
+      stateItems: cleanItems(source.stateItems),
+      cities: (Array.isArray(source.cities) ? source.cities : []).map((city, index) => ({
+        id: String(city && city.id != null ? city.id : `guest-city-${index}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) || `guest-city-${index}`,
+        name: String(city && city.name || 'Cidade').slice(0, 100),
+        items: cleanItems(city && city.items)
+      }))
+    };
+  }
+  return preview;
 }
 
 function safeProfile(user) {
