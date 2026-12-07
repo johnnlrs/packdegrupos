@@ -46,10 +46,10 @@ function buildLinkCounts(links) {
   const counts = {};
   for (const [blockId, block] of Object.entries(links || {})) {
     const stateCount = Array.isArray(block?.stateItems)
-      ? block.stateItems.filter(item => item && item.type === 'link').length : 0;
+      ? block.stateItems.filter(item => item && item.type !== 'title').length : 0;
     const cityCount = Array.isArray(block?.cities)
       ? block.cities.reduce((total, city) => total + (Array.isArray(city?.items)
-        ? city.items.filter(item => item && item.type === 'link').length : 0), 0) : 0;
+        ? city.items.filter(item => item && item.type !== 'title').length : 0), 0) : 0;
     counts[blockId] = stateCount + cityCount;
   }
   return counts;
@@ -65,7 +65,9 @@ function buildCatalogPreview(blocks, links) {
         if (item && item.type === 'title') result.push({ type: 'title', text: String(item.text || '').slice(0, 160) });
         return result;
       }
-      if (item.type === 'link') {
+      // O renderizador do catálogo trata todo item que não seja título como link.
+      // Mantemos a mesma regra para suportar registros antigos sem type='link'.
+      if (item.type !== 'title') {
         linkNumber += 1;
         result.push({ type: 'link', label: String(item.label || '').trim().slice(0, 160) || `Grupo ${linkNumber}` });
       }
