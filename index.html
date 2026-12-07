@@ -503,6 +503,7 @@
         let systemUsers = [];
         let groupLinks = initialLinks;
         let publicLinkCounts = {};
+        let publicCatalogPreview = {};
         let blocksOrder = initialBlocksOrder;
 
         const firebaseConfig = {
@@ -541,6 +542,7 @@
             else if (!blocksOrder.length) blocksOrder = initialBlocksOrder;
             groupLinks = (result.links && typeof result.links === 'object' && !Array.isArray(result.links)) ? result.links : {};
             publicLinkCounts = (result.linkCounts && typeof result.linkCounts === 'object') ? result.linkCounts : {};
+            publicCatalogPreview = (result.catalogPreview && typeof result.catalogPreview === 'object') ? result.catalogPreview : {};
             blocksOrder.forEach(block => {
                 if (!groupLinks[block.id]) groupLinks[block.id] = { stateItems: [], cities: [] };
                 if (!Array.isArray(groupLinks[block.id].stateItems)) groupLinks[block.id].stateItems = [];
@@ -891,13 +893,13 @@
             }
         }
 
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>\"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char]));
+        }
+
         function toggleAccordion(id) {
             if (sessionRole === 'pending') {
                 showToast("Conclua o pagamento para liberar o catálogo.", "🔒");
-                return;
-            }
-            if (sessionRole === 'guest') {
-                showLockModal();
                 return;
             }
             if (sessionRole === 'on_hold') {
@@ -985,7 +987,9 @@
 
             contentDiv.innerHTML = '';
 
-            const blockData = groupLinks[blockId] || (groupLinks[blockId] = { stateItems: [], cities: [] });
+            const blockData = sessionRole === 'guest'
+                ? (publicCatalogPreview[blockId] || { stateItems: [], cities: [] })
+                : (groupLinks[blockId] || (groupLinks[blockId] = { stateItems: [], cities: [] }));
             const innerContainer = document.createElement('div');
             innerContainer.className = "p-5 space-y-6";
 
@@ -1006,17 +1010,19 @@
                     if (item.type === 'title') {
                         stateMarkup.push(`
                             <div class="col-span-1 sm:col-span-2 mt-2 mb-1 text-sm font-bold text-slate-900 border-b border-slate-300 pb-1 flex items-center justify-between min-w-0">
-                                <span class="truncate">📌 ${item.text}</span>
+                                <span class="truncate">📌 ${escapeHtml(item.text)}</span>
                                 ${sessionRole === 'admin' ? `<button type="button" onclick="deleteStateItem('${block.id}', ${itemIdx})" class="text-slate-400 hover:text-rose-600 text-xs p-1 shrink-0 ml-2" title="Excluir título">❌</button>` : ''}
                             </div>
                         `);
                     } else {
                         const currentNum = linkCounter++;
+                        const linkLabel = escapeHtml(item.label || `Grupo ${currentNum}`);
+                        const linkControl = sessionRole === 'guest'
+                            ? `<button type="button" onclick="showLockModal(); return false;" class="text-sm font-semibold text-blue-600 flex items-center gap-2 truncate min-w-0 flex-1 text-left"><span class="text-xs font-bold text-slate-400 shrink-0">${currentNum}.</span> 🔗 <span class="truncate">${linkLabel}</span></button>`
+                            : `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-2 truncate min-w-0 flex-1"><span class="text-xs font-bold text-slate-400 shrink-0">${currentNum}.</span> 🔗 <span class="truncate">${escapeHtml(item.label || item.url)}</span></a>`;
                         stateMarkup.push(`
                             <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl p-3 shadow-sm hover:border-slate-300 transition min-w-0">
-                                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-2 truncate min-w-0 flex-1">
-                                    <span class="text-xs font-bold text-slate-400 shrink-0">${currentNum}.</span> 🔗 <span class="truncate">${item.label || item.url}</span>
-                                </a>
+                                ${linkControl}
                                 ${sessionRole === 'admin' ? `<div class="flex shrink-0 ml-2 gap-1"><button type="button" onclick="editStateItem('${block.id}', ${itemIdx})" class="text-blue-500 hover:text-blue-700 p-1 text-xs" title="Editar link">✏️</button><button type="button" onclick="deleteStateItem('${block.id}', ${itemIdx})" class="text-slate-400 hover:text-rose-600 p-1 text-xs transition" title="Excluir link">❌</button></div>` : ''}
                             </div>
                         `);
@@ -1059,7 +1065,7 @@
 
                     cityHeader.innerHTML = `
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-sm font-bold text-slate-800 truncate">📍 ${city.name}</span>
+                            <span class="text-sm font-bold text-slate-800 truncate">📍 ${escapeHtml(city.name)}</span>
                             <span class="text-[11px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-medium shrink-0">${cityLinksCount} links</span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -1089,17 +1095,19 @@
                             if (cItem.type === 'title') {
                                 cityItemMarkup.push(`
                                     <div class="col-span-1 sm:col-span-2 mt-1 mb-1 text-xs font-bold text-slate-900 border-b border-slate-200 pb-0.5 flex items-center justify-between min-w-0">
-                                        <span class="truncate">📌 ${cItem.text}</span>
+                                        <span class="truncate">📌 ${escapeHtml(cItem.text)}</span>
                                         ${sessionRole === 'admin' ? `<button type="button" onclick="deleteCityItem('${block.id}', ${cityIdx}, ${cItemIdx})" class="text-slate-400 hover:text-rose-600 text-xs p-0.5 shrink-0 ml-2">❌</button>` : ''}
                                     </div>
                                 `);
                             } else {
                                 const cNum = cLinkCounter++;
+                                const cityLinkLabel = escapeHtml(cItem.label || `Grupo ${cNum}`);
+                                const cityLinkControl = sessionRole === 'guest'
+                                    ? `<button type="button" onclick="showLockModal(); return false;" class="text-xs font-semibold text-blue-600 flex items-center gap-2 truncate min-w-0 flex-1 text-left"><span class="text-[11px] font-bold text-slate-400 shrink-0">${cNum}.</span> 🔗 <span class="truncate">${cityLinkLabel}</span></button>`
+                                    : `<a href="${cItem.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-2 truncate min-w-0 flex-1"><span class="text-[11px] font-bold text-slate-400 shrink-0">${cNum}.</span> 🔗 <span class="truncate">${escapeHtml(cItem.label || cItem.url)}</span></a>`;
                                 cityItemMarkup.push(`
                                     <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-2.5 shadow-2xs hover:border-slate-300 transition min-w-0">
-                                        <a href="${cItem.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-2 truncate min-w-0 flex-1">
-                                            <span class="text-[11px] font-bold text-slate-400 shrink-0">${cNum}.</span> 🔗 <span class="truncate">${cItem.label || cItem.url}</span>
-                                        </a>
+                                        ${cityLinkControl}
                                         ${sessionRole === 'admin' ? `<div class="flex shrink-0 ml-2 gap-1"><button type="button" onclick="editCityItem('${block.id}', ${cityIdx}, ${cItemIdx})" class="text-blue-500 hover:text-blue-700 p-1 text-xs" title="Editar link">✏️</button><button type="button" onclick="deleteCityItem('${block.id}', ${cityIdx}, ${cItemIdx})" class="text-slate-400 hover:text-rose-600 p-1 text-xs transition" title="Excluir">❌</button></div>` : ''}
                                     </div>
                                 `);
