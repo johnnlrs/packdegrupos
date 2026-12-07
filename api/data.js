@@ -73,6 +73,7 @@ function buildPublicBlocks(blocks) {
 function buildLinkCounts(links) {
   const counts = {};
   for (const [blockId, block] of Object.entries(links || {})) {
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(String(blockId))) continue;
     const stateCount = Array.isArray(block?.stateItems)
       ? block.stateItems.filter(item => item && item.type !== 'title').length : 0;
     const cityCount = Array.isArray(block?.cities)
@@ -86,6 +87,7 @@ function buildLinkCounts(links) {
 function buildCatalogPreview(blocks, links) {
   const preview = {};
   for (const block of Array.isArray(blocks) ? blocks : []) {
+    if (!block || !/^[a-zA-Z0-9_-]{1,80}$/.test(String(block.id || ''))) continue;
     const source = links && links[block.id] ? links[block.id] : {};
     let linkNumber = 0;
     const cleanItems = (items) => (Array.isArray(items) ? items : []).reduce((result, item) => {
