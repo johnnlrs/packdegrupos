@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
         const data = await callAppsScript({ action: 'get_data' });
         return res.status(200).json({
           status: 'success', hasData: data.hasData, revision: data.revision,
-          blocks: data.blocks || [], links: {}, linkCounts: buildLinkCounts(data.links || {}),
+          blocks: buildPublicBlocks(data.blocks || []), links: {}, linkCounts: buildLinkCounts(data.links || {}),
           catalogPreview: buildCatalogPreview(data.blocks || [], data.links || {}), users: []
         });
       }
@@ -42,6 +42,34 @@ module.exports = async function handler(req, res) {
   }
 };
 
+function sanitizePublicText(value, maxLength = 160) {
+  return String(value == null ? '' : value)
+    .replace(/https?:\\/\\/\\S+/gi, '')
+    .replace(/\\bwww\\.\\S+/gi, '')
+    .replace(/\\b(?:chat\\.)?whatsapp\\.com\\/\\S*/gi, '')
+    .replace(/\\bwa\\.me\\/\\S*/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/\\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function buildPublicBlocks(blocks) {
+  return (Array.isArray(blocks) ? blocks : []).reduce((result, block) => {
+    if (!block || !/^[a-zA-Z0-9_-]{1,80}$/.test(String(block.id || ''))) return result;
+    const name = sanitizePublicText(block.name, 100);
+    if (!name) return result;
+    result.push({
+      id: String(block.id),
+      name,
+      type: sanitizePublicText(block.type, 30),
+      color: sanitizePublicText(block.color, 30)
+    });
+    return result;
+  }, []);
+}
+
 function buildLinkCounts(links) {
   const counts = {};
   for (const [blockId, block] of Object.entries(links || {})) {
@@ -62,14 +90,14 @@ function buildCatalogPreview(blocks, links) {
     let linkNumber = 0;
     const cleanItems = (items) => (Array.isArray(items) ? items : []).reduce((result, item) => {
       if (!item || item.type === 'title') {
-        if (item && item.type === 'title') result.push({ type: 'title', text: String(item.text || '').slice(0, 160) });
+        if (item && item.type === 'title') const title = sanitizePublicText(item.text, 160);\n          if (title) result.push({ type: 'title', text: title });
         return result;
       }
       // O renderizador do catálogo trata todo item que não seja título como link.
       // Mantemos a mesma regra para suportar registros antigos sem type='link'.
       if (item.type !== 'title') {
         linkNumber += 1;
-        result.push({ type: 'link', label: String(item.label || '').trim().slice(0, 160) || `Grupo ${linkNumber}` });
+        result.push({ type: 'link', label: sanitizePublicText(item.label, 160) || `Grupo ${linkNumber}` });
       }
       return result;
     }, []);
@@ -77,7 +105,7 @@ function buildCatalogPreview(blocks, links) {
       stateItems: cleanItems(source.stateItems),
       cities: (Array.isArray(source.cities) ? source.cities : []).map((city, index) => ({
         id: String(city && city.id != null ? city.id : `guest-city-${index}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) || `guest-city-${index}`,
-        name: String(city && city.name || 'Cidade').slice(0, 100),
+        name: sanitizePublicText(city && city.name || 'Cidade', 100) || 'Cidade',
         items: cleanItems(city && city.items)
       }))
     };
