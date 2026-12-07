@@ -44,13 +44,13 @@ module.exports = async function handler(req, res) {
 
 function sanitizePublicText(value, maxLength = 160) {
   return String(value == null ? '' : value)
-    .replace(/https?:\\/\\/\\S+/gi, '')
-    .replace(/\\bwww\\.\\S+/gi, '')
-    .replace(/\\b(?:chat\\.)?whatsapp\\.com\\/\\S*/gi, '')
-    .replace(/\\bwa\\.me\\/\\S*/gi, '')
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/\bwww\.\S+/gi, '')
+    .replace(/\b(?:chat\.)?whatsapp\.com\/\S*/gi, '')
+    .replace(/\bwa\.me\/\S*/gi, '')
     .replace(/<[^>]*>/g, '')
     .replace(/[<>]/g, '')
-    .replace(/\\s+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
 }
@@ -90,7 +90,10 @@ function buildCatalogPreview(blocks, links) {
     let linkNumber = 0;
     const cleanItems = (items) => (Array.isArray(items) ? items : []).reduce((result, item) => {
       if (!item || item.type === 'title') {
-        if (item && item.type === 'title') const title = sanitizePublicText(item.text, 160);\n          if (title) result.push({ type: 'title', text: title });
+        if (item && item.type === 'title') {
+          const title = sanitizePublicText(item.text, 160);
+          if (title) result.push({ type: 'title', text: title });
+        }
         return result;
       }
       // O renderizador do catálogo trata todo item que não seja título como link.
