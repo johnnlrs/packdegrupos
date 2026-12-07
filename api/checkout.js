@@ -66,10 +66,18 @@ module.exports = async function handler(req, res) {
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify(preference)
     });
-    const result = await response.json();
-    if (!response.ok || !result.init_point) {
-      console.error('Mercado Pago preference error:', response.status, result);
-      throw new Error('O Mercado Pago não conseguiu gerar o checkout. Tente novamente em instantes.');
+    const responseText = await response.text();
+    let result = null;
+    try {
+      result = responseText ? JSON.parse(responseText) : null;
+    } catch (_) {
+      console.error('Mercado Pago returned non-JSON preference response:', response.status, response.headers.get('content-type') || 'unknown');
+      throw new Error('O Mercado Pago retornou uma resposta inválida (HTTP ' + response.status + '). Verifique a configuração da integração e tente novamente.');
+    }
+    if (!response.ok || !result || !result.init_point) {
+      console.error('Mercado Pago preference error:', response.status, result || 'empty response');
+      const mpMessage = result && (result.message || result.error);
+      throw new Error(mpMessage ? 'Mercado Pago: ' + String(mpMessage).slice(0, 240) : 'O Mercado Pago não conseguiu gerar o checkout (HTTP ' + response.status + ').');
     }
 
     return res.status(200).json({
