@@ -102,7 +102,7 @@
         const updatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
         const updateLabel = Number.isNaN(updatedAt.getTime()) ? 'Horário indisponível' :
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
-        const cityLabel = escapeHtml(cityName + (stateName ? ' · ' + stateName : ''));
+        const cityLabel = escapeHtml(cityName ? cityName + (stateName ? ' · ' + stateName : '') : (stateName || 'sua região'));
         container.innerHTML = '<div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-lime-50 via-emerald-50 to-green-100 p-4 sm:p-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">' +
             '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Painel regional de oportunidades · Shopee</div>' +
