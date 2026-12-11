@@ -10,7 +10,7 @@ const PRODUCT_QUERY = [
 ].join('\n');
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method !== 'GET') {
@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
       const price = Number(item && item.price);
       const productName = sanitizeText(item && item.productName, 140);
       if (!imageUrl || !affiliateUrl || !productName || !Number.isFinite(price) || price < 0) return null;
-      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl };
+      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
     }).filter(Boolean);
 
     return res.status(200).json({ status: 'success', source: 'shopee', updatedAt: new Date().toISOString(), products });
