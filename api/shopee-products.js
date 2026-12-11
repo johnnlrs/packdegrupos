@@ -10,7 +10,7 @@ const PRODUCT_QUERY = [
 ].join('\n');
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+  res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=600');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method !== 'GET') {
