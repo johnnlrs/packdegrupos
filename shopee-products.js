@@ -38,7 +38,7 @@
     function renderUnavailable(container, message) {
         container.innerHTML = '<div class="rounded-xl bg-white/80 border border-amber-200 p-4">' +
             '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">' +
-            '<div><h4 class="text-sm font-extrabold text-slate-900">🛍️ MAIS VENDIDOS NA SHOPEE · BRASIL</h4>' +
+            '<div><h4 class="text-sm font-extrabold text-slate-900">🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL</h4>' +
             '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>' +
             '<button type="button" data-tracker-retry class="shrink-0 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2">Atualizar agora</button></div></div>';
         const retry = container.querySelector('[data-tracker-retry]');
@@ -99,19 +99,27 @@
             return '<div class="grid grid-cols-[5.5rem_minmax(0,1fr)_1.2rem] items-center gap-2 text-[10px]"><span class="text-slate-600">' + b.label + '</span><div class="h-2 rounded-full bg-blue-100 overflow-hidden"><div class="h-full rounded-full bg-blue-500" style="width:' + (b.count / maxBucket * 100) + '%"></div></div><strong class="text-slate-700 tabular-nums">' + b.count + '</strong></div>';
         }).join('');
 
+        const validPrices = products.map(function (p) { return Number(p.price); }).filter(function (p) { return Number.isFinite(p) && p > 0; });
+        const averagePrice = validPrices.length ? validPrices.reduce(function (sum, value) { return sum + value; }, 0) / validPrices.length : null;
+        const bestSales = salesRank.length ? salesRank[0] : null;
+        const statsMarkup = '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">' +
+            '<div class="rounded-xl bg-white/90 border border-emerald-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Produtos na seleção</p><p class="text-xl font-black text-emerald-800">' + products.length.toLocaleString('pt-BR') + '</p><p class="text-[9px] text-slate-500">Catálogo nacional retornado</p></div>' +
+            '<div class="rounded-xl bg-white/90 border border-blue-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Preço médio da seleção</p><p class="text-xl font-black text-blue-900">' + (averagePrice === null ? '—' : currency.format(averagePrice)) + '</p><p class="text-[9px] text-slate-500">Cálculo sobre os itens válidos</p></div>' +
+            '<div class="rounded-xl bg-white/90 border border-amber-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Maior volume informado</p><p class="text-sm font-black text-amber-900 truncate">' + (bestSales ? escapeHtml(bestSales.name) : 'Não informado') + '</p><p class="text-[9px] text-slate-500">' + (bestSales ? bestSales.sales.toLocaleString('pt-BR') + ' vendas informadas' : 'A API não retornou contagem') + '</p></div></div>';
         const updatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
         const updateLabel = Number.isNaN(updatedAt.getTime()) ? 'Horário indisponível' :
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
         const cityLabel = escapeHtml(cityName ? cityName + (stateName ? ' · ' + stateName : '') : (stateName || 'sua região'));
         container.innerHTML = '<div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-lime-50 via-emerald-50 to-green-100 p-4 sm:p-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">' +
-            '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Monitor nacional de produtos · Shopee Brasil</div>' +
-            '<h4 class="text-lg sm:text-xl font-black text-slate-900">🛍️ MAIS VENDIDOS NA SHOPEE · BRASIL</h4>' +
-            '<p class="text-xs sm:text-sm text-slate-700 mt-1">Apanhado nacional de produtos em destaque na Shopee para você escolher o que divulgar nos grupos de qualquer estado do Brasil.</p>' +
-            '<p class="text-[10px] text-slate-600 mt-1">A seleção é nacional e pode ajudar sua divulgação em ' + cityLabel + '. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores refletem somente os dados recebidos da plataforma — não são uma promessa de vendas nem uma medição exclusiva de hoje.</p></div>' +
+            '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Monitor nacional de marketplaces · Brasil</div>' +
+            '<h4 class="text-lg sm:text-xl font-black text-slate-900">🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL</h4>' +
+            '<p class="text-xs sm:text-sm text-slate-700 mt-1">Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.</p>' +
+            '<p class="text-[10px] text-slate-600 mt-1">Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.</p></div>' +
             '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
             '<button type="button" data-tracker-next aria-label="Próximos produtos" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">›</button></div></div>' +
-            '<div class="flex flex-wrap gap-1.5 mb-3"><span class="rounded-full bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1">Shopee · ativo</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Mercado Livre · em preparação</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Amazon · em preparação</span></div>' +
+            '<div class="flex flex-wrap gap-1.5 mb-3"><span class="rounded-full bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1">Shopee · dados ativos</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Mercado Livre · integração futura</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Amazon · integração futura</span></div>' +
+            statsMarkup +
             '<div data-tracker-track class="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-3" style="scrollbar-width: thin;">' + cards.join('') + '</div>' +
             '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">' +
             '<section class="rounded-xl bg-white/85 border border-emerald-100 p-3"><h5 class="text-xs font-extrabold text-slate-800 mb-3">📊 Destaques por vendas informadas pela Shopee</h5><div class="space-y-2">' + salesChart + '</div><p class="text-[9px] text-slate-500 mt-2">Contagem informada pela Shopee; período não especificado.</p></section>' +
@@ -120,7 +128,7 @@
             '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-t border-emerald-200/70 pt-2">' +
             '<p class="text-[10px] text-slate-500">' + escapeHtml(updateLabel) + ' · rastreamento atualizado a cada hora</p>' +
             '<p class="text-[10px] text-slate-500">Links de afiliado. Compras qualificadas podem gerar comissão.</p></div>' +
-            '<div class="mt-3 rounded-xl bg-white/75 border border-emerald-100 p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Selecione, afilie-se e divulgue no Brasil inteiro</p><p class="text-[10px] text-slate-600 mt-0.5">Consulte as regras, a comissão e a disponibilidade diretamente na Shopee.</p></div><span class="text-xl">📈</span></div></div>';
+            '<div class="mt-3 rounded-xl bg-white/75 border border-emerald-100 p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Compare as ofertas, confira as condições e divulgue no Brasil inteiro</p><p class="text-[10px] text-slate-600 mt-0.5">Consulte as regras, a comissão e a disponibilidade diretamente na Shopee.</p></div><span class="text-xl">📈</span></div></div>';
 
         const track = container.querySelector('[data-tracker-track]');
         container.querySelector('[data-tracker-prev]').addEventListener('click', function () {
