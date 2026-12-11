@@ -175,8 +175,6 @@
 
             <!-- CONTEÚDO DINÂMICO DE BLOCOS -->
             <div id="dynamic-blocks-container" class="space-y-6"></div>
-            <!-- CARROSSEL ÚNICO DE PRODUTOS AFILIADOS, ABAIXO DE TODOS OS GRUPOS -->
-            <section id="shopee-products-section" class="hidden bg-white rounded-xl p-4 shadow-sm border border-slate-200"></section>
             <section id="pending-access-panel" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
                 <div class="max-w-xl mx-auto text-center">
                     <div class="text-4xl mb-3">🔐</div>
@@ -816,14 +814,6 @@
             }
             renderDynamicBlocks();
 
-            const shopeeSection = document.getElementById('shopee-products-section');
-            const canShowShopeeProducts = sessionRole !== 'pending' && sessionRole !== 'on_hold';
-            if (shopeeSection) {
-                shopeeSection.classList.toggle('hidden', !canShowShopeeProducts);
-                if (canShowShopeeProducts && typeof window.renderShopeeProducts === 'function') {
-                    window.renderShopeeProducts('brasil', 'Brasil', shopeeSection);
-                }
-            }
         }
 
         function setAccordionOpenHeight(content) {
