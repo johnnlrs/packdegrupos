@@ -175,6 +175,8 @@
 
             <!-- CONTEÚDO DINÂMICO DE BLOCOS -->
             <div id="dynamic-blocks-container" class="space-y-6"></div>
+            <!-- CARROSSEL ÚNICO DE PRODUTOS AFILIADOS, ABAIXO DE TODOS OS GRUPOS -->
+            <section id="shopee-products-section" class="hidden bg-white rounded-xl p-4 shadow-sm border border-slate-200"></section>
             <section id="pending-access-panel" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
                 <div class="max-w-xl mx-auto text-center">
                     <div class="text-4xl mb-3">🔐</div>
@@ -811,6 +813,15 @@
                 holdBanner.classList.add('hidden');
             }
             renderDynamicBlocks();
+
+            const shopeeSection = document.getElementById('shopee-products-section');
+            const canShowShopeeProducts = sessionRole !== 'pending' && sessionRole !== 'on_hold';
+            if (shopeeSection) {
+                shopeeSection.classList.toggle('hidden', !canShowShopeeProducts);
+                if (canShowShopeeProducts && typeof window.renderShopeeProducts === 'function') {
+                    window.renderShopeeProducts('brasil', 'Brasil', shopeeSection);
+                }
+            }
         }
 
         function setAccordionOpenHeight(content) {
@@ -1202,16 +1213,6 @@
                     </div>
                 `;
                 innerContainer.appendChild(adminForm);
-            }
-
-            // --- 4. SUGESTÕES DE PRODUTOS AFILIADOS (módulo isolado) ---
-            if (sessionRole !== 'pending' && sessionRole !== 'on_hold') {
-                const affiliateSection = document.createElement('section');
-                affiliateSection.className = "pt-5 border-t border-slate-200";
-                innerContainer.appendChild(affiliateSection);
-                if (typeof window.renderShopeeProducts === 'function') {
-                    window.renderShopeeProducts(blockId, block.name, affiliateSection);
-                }
             }
 
             contentDiv.appendChild(innerContainer);
