@@ -1125,13 +1125,6 @@
                     }
                     cityInner.appendChild(cityItemsGrid);
 
-                    // Rastreador de produtos afiliados dentro da cidade selecionada.
-                    // Os produtos são uma seleção geral da Shopee; não representam vendas locais.
-                    const affiliateTracker = document.createElement('section');
-                    affiliateTracker.className = "mt-4";
-                    affiliateTracker.setAttribute('aria-label', 'Rastreador de produtos afiliados');
-                    cityInner.appendChild(affiliateTracker);
-
                     if (sessionRole === 'admin') {
                         const cityForm = document.createElement('div');
                         cityForm.className = "mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3 rounded-lg space-y-3";
@@ -1164,9 +1157,6 @@
                     cityDiv.appendChild(cityHeader);
                     cityDiv.appendChild(cityContent);
                     citiesContainer.appendChild(cityDiv);
-                    if (typeof window.renderShopeeProducts === 'function') {
-                        window.renderShopeeProducts(block.name, city.name, affiliateTracker);
-                    }
                 });
             }
             citiesSection.appendChild(citiesContainer);
@@ -1185,6 +1175,13 @@
             }
 
             innerContainer.appendChild(citiesSection);
+
+            // --- 2.5 PAINEL REGIONAL DE PRODUTOS E INDICADORES ---
+            const stateTracker = document.createElement('section');
+            stateTracker.className = "mt-5";
+            stateTracker.setAttribute('aria-label', 'Painel regional de produtos e tendências');
+            innerContainer.appendChild(stateTracker);
+
 
             // --- 3. FORMULÁRIO DE GERENCIAMENTO GERAL DO ESTADO ---
             if (sessionRole === 'admin') {
@@ -1219,6 +1216,9 @@
 
             contentDiv.appendChild(innerContainer);
             contentDiv.dataset.rendered = '1';
+            if (stateTracker && typeof window.renderShopeeProducts === 'function' && sessionRole !== 'guest' && sessionRole !== 'pending' && sessionRole !== 'on_hold') {
+                window.renderShopeeProducts(block.name, '', stateTracker);
+            }
         }
 
         function renderDynamicBlocks() {
@@ -1277,17 +1277,28 @@
                     `;
                 }
 
+                const stateUF = ({
+                    'acre':'ac','alagoas':'al','amapa':'ap','amazonas':'am','bahia':'ba','ceara':'ce','distrito federal':'df',
+                    'espirito santo':'es','goias':'go','maranhao':'ma','mato grosso':'mt','mato grosso do sul':'ms',
+                    'minas gerais':'mg','para':'pa','paraiba':'pb','parana':'pr','pernambuco':'pe','piaui':'pi',
+                    'rio de janeiro':'rj','rio grande do norte':'rn','rio grande do sul':'rs','rondonia':'ro',
+                    'roraima':'rr','santa catarina':'sc','sao paulo':'sp','sergipe':'se','tocantins':'to'
+                })[String(block.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()] || '';
+                const stateFlagUrl = stateUF ? 'https://strategicprojects.github.io/flags-brasil/flags/uf/' + stateUF + '.svg' : '';
                 header.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 w-full">
-                        <span class="w-2 h-2 rounded-full ${colorBadge} shrink-0"></span>
-                        <span class="truncate text-slate-900 font-bold" id="title-text-${block.id}">${block.name}</span>
-                        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-normal shrink-0">
-                            ${totalLinksCount} links
+                        ${stateFlagUrl ? `<img src="${stateFlagUrl}" alt="Bandeira de ${escapeHtml(block.name)}" loading="lazy" class="w-14 h-9 sm:w-16 sm:h-10 object-cover rounded-md border border-slate-200 shadow-sm shrink-0" onerror="this.style.display='none'">` : `<span class="w-14 h-9 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-black text-slate-500 shrink-0">BR</span>`}
+                        <div class="min-w-0 flex-1">
+                            <span class="block truncate text-slate-900 font-bold" id="title-text-${block.id}">${escapeHtml(block.name)}</span>
+                            <span class="text-[10px] text-slate-500 font-medium">Explore grupos e oportunidades neste estado</span>
+                        </div>
+                        <span class="text-xs bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full font-bold shrink-0">
+                            ${totalLinksCount.toLocaleString('pt-BR')} grupos
                         </span>
                     </div>
                     <div class="flex items-center gap-2">
                         ${orderingControls}
-                        <svg id="arrow-${block.id}" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg id="arrow-${block.id}" class="w-5 h-5 text-blue-700 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </div>
