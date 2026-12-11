@@ -1135,6 +1135,13 @@
                     }
                     cityInner.appendChild(cityItemsGrid);
 
+                    // Rastreador de produtos afiliados dentro da cidade selecionada.
+                    // Os produtos são uma seleção geral da Shopee; não representam vendas locais.
+                    const affiliateTracker = document.createElement('section');
+                    affiliateTracker.className = "mt-4";
+                    affiliateTracker.setAttribute('aria-label', 'Rastreador de produtos afiliados');
+                    cityInner.appendChild(affiliateTracker);
+
                     if (sessionRole === 'admin') {
                         const cityForm = document.createElement('div');
                         cityForm.className = "mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3 rounded-lg space-y-3";
@@ -1167,6 +1174,9 @@
                     cityDiv.appendChild(cityHeader);
                     cityDiv.appendChild(cityContent);
                     citiesContainer.appendChild(cityDiv);
+                    if (typeof window.renderShopeeProducts === 'function') {
+                        window.renderShopeeProducts(block.name, city.name, affiliateTracker);
+                    }
                 });
             }
             citiesSection.appendChild(citiesContainer);
