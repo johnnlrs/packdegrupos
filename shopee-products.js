@@ -109,13 +109,21 @@
         const updatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
         const updateLabel = Number.isNaN(updatedAt.getTime()) ? 'Horário indisponível' :
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
-        const cityLabel = escapeHtml(cityName ? cityName + (stateName ? ' · ' + stateName : '') : (stateName || 'sua região'));
+        const isRegional = container.dataset.monitorType === 'regional';
+        const monitorTitle = isRegional ? 'Monitor de oportunidades · ' + escapeHtml(stateName || 'Região') : 'Monitor nacional de marketplaces · Brasil';
+        const heading = isRegional ? '🛍️ OPORTUNIDADES PARA DIVULGAÇÃO · ' + escapeHtml(stateName || 'REGIÃO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
+        const intro = isRegional
+            ? 'Seleção de produtos da Shopee para apoiar a divulgação nesta região. Compare preços e escolha ofertas adequadas ao público local.'
+            : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
+        const dataNote = isRegional
+            ? 'Atenção: a integração atual da Shopee fornece uma seleção nacional, sem filtro ou ranking de vendas por estado. Portanto, os produtos e indicadores exibidos aqui são nacionais e não representam vendas específicas desta região. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
+            : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
         container.innerHTML = '<div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-lime-50 via-emerald-50 to-green-100 p-4 sm:p-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">' +
-            '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Monitor nacional de marketplaces · Brasil</div>' +
-            '<h4 class="text-lg sm:text-xl font-black text-slate-900">🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL</h4>' +
-            '<p class="text-xs sm:text-sm text-slate-700 mt-1">Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.</p>' +
-            '<p class="text-[10px] text-slate-600 mt-1">Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.</p></div>' +
+            '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> ' + monitorTitle + '</div>' +
+            '<h4 class="text-lg sm:text-xl font-black text-slate-900">' + heading + '</h4>' +
+            '<p class="text-xs sm:text-sm text-slate-700 mt-1">' + intro + '</p>' +
+            '<p class="text-[10px] text-slate-600 mt-1">' + dataNote + '</p></div>' +
             '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
             '<button type="button" data-tracker-next aria-label="Próximos produtos" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">›</button></div></div>' +
             '<div class="flex flex-wrap gap-1.5 mb-3"><span class="rounded-full bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1">Shopee · dados ativos</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Mercado Livre · integração futura</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Amazon · integração futura</span></div>' +
