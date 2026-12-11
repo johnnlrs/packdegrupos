@@ -175,6 +175,8 @@
 
             <!-- CONTEÚDO DINÂMICO DE BLOCOS -->
             <div id="dynamic-blocks-container" class="space-y-6"></div>
+            <!-- PAINEL NACIONAL DE MARKETPLACES: FORA DOS EXPANSÍVEIS -->
+            <section id="national-marketplace-dashboard" class="mt-8" aria-label="Painel nacional de produtos e tendências dos marketplaces"></section>
             <section id="pending-access-panel" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
                 <div class="max-w-xl mx-auto text-center">
                     <div class="text-4xl mb-3">🔐</div>
@@ -813,7 +815,17 @@
                 holdBanner.classList.add('hidden');
             }
             renderDynamicBlocks();
+            renderNationalMarketplaceDashboard();
 
+        }
+
+        function renderNationalMarketplaceDashboard() {
+            const dashboard = document.getElementById('national-marketplace-dashboard');
+            if (!dashboard || sessionRole === 'pending' || sessionRole === 'on_hold') return;
+            if (dashboard.dataset.trackerInitialized === '1') return;
+            if (typeof window.renderShopeeProducts !== 'function') return;
+            dashboard.dataset.trackerInitialized = '1';
+            window.renderShopeeProducts('Brasil', '', dashboard);
         }
 
         function setAccordionOpenHeight(content) {
@@ -1056,12 +1068,6 @@
                 });
                 stateList.innerHTML = stateMarkup.join('');
             }
-            // Painel nacional Shopee aparece no fluxo do expansível, antes das subcaixas.
-            const stateTracker = document.createElement('section');
-            stateTracker.className = "my-5";
-            stateTracker.setAttribute('aria-label', 'Painel nacional de produtos mais vendidos na Shopee');
-            innerContainer.appendChild(stateTracker);
-
             stateLinksSection.appendChild(stateList);
             innerContainer.appendChild(stateLinksSection);
 
@@ -1235,9 +1241,6 @@
 
             contentDiv.appendChild(innerContainer);
             contentDiv.dataset.rendered = '1';
-            if (stateTracker && typeof window.renderShopeeProducts === 'function' && sessionRole !== 'pending' && sessionRole !== 'on_hold') {
-                window.renderShopeeProducts(block.name, '', stateTracker);
-            }
         }
 
         function renderDynamicBlocks() {
@@ -1296,17 +1299,36 @@
                     `;
                 }
 
-                const stateUF = ({
+                const normalizedBlockName = String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                const stateEntries = Object.entries({
                     'acre':'ac','alagoas':'al','amapa':'ap','amazonas':'am','bahia':'ba','ceara':'ce','distrito federal':'df',
-                    'espirito santo':'es','goias':'go','maranhao':'ma','mato grosso':'mt','mato grosso do sul':'ms',
+                    'espirito santo':'es','goias':'go','maranhao':'ma','mato grosso do sul':'ms','mato grosso':'mt',
                     'minas gerais':'mg','para':'pa','paraiba':'pb','parana':'pr','pernambuco':'pe','piaui':'pi',
                     'rio de janeiro':'rj','rio grande do norte':'rn','rio grande do sul':'rs','rondonia':'ro',
                     'roraima':'rr','santa catarina':'sc','sao paulo':'sp','sergipe':'se','tocantins':'to'
-                })[String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()] || '';
+                });
+                const stateByName = stateEntries.find(([name]) => normalizedBlockName === name || normalizedBlockName.includes(name));
+                const stateBySuffix = normalizedBlockName.match(/(?:^|[\\s/-])(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$/);
+                const stateUF = stateByName ? stateByName[1] : (stateBySuffix ? stateBySuffix[1] : '');
+                const countryFlags = { 'eua':'🇺🇸','estados unidos':'🇺🇸','portugal':'🇵🇹','brasil':'🇧🇷','argentina':'🇦🇷','paraguai':'🇵🇾','uruguai':'🇺🇾' };
+                const nicheIcon = /emprego|trabalho|vaga|curriculo/.test(normalizedBlockName) ? '💼'
+                    : /venda|compra|oferta|promoc|desapego|marketplace/.test(normalizedBlockName) ? '🛍️'
+                    : /marketing|empreend|negocio|renda|afiliad/.test(normalizedBlockName) ? '📈'
+                    : /agro|fazenda|rural|gado|pecuaria/.test(normalizedBlockName) ? '🌾'
+                    : /imovel|casa|aluguel|apartamento/.test(normalizedBlockName) ? '🏠'
+                    : /carro|moto|veiculo|automot/.test(normalizedBlockName) ? '🚗'
+                    : /beleza|moda|roupa|maquiagem|estetica/.test(normalizedBlockName) ? '💄'
+                    : /saude|fitness|academia|nutricao/.test(normalizedBlockName) ? '💪'
+                    : /tecnologia|informatica|celular|eletron/.test(normalizedBlockName) ? '💻'
+                    : /educa|curso|estudo|concurso/.test(normalizedBlockName) ? '📚'
+                    : /pet|animal|cao|gato/.test(normalizedBlockName) ? '🐾'
+                    : /viagem|turismo|internacional|mundo/.test(normalizedBlockName) ? '🌎'
+                    : /cidade|capital|municipio|bairro|regiao/.test(normalizedBlockName) ? '📍' : '👥';
+                const categoryFlag = countryFlags[normalizedBlockName] || '';
                 const stateFlagUrl = stateUF ? 'https://strategicprojects.github.io/flags-brasil/flags/uf/' + stateUF + '.svg' : '';
                 header.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 w-full">
-                        ${stateFlagUrl ? `<img src="${stateFlagUrl}" alt="Bandeira de ${escapeHtml(block.name)}" loading="lazy" class="w-14 h-9 sm:w-16 sm:h-10 object-cover rounded-md border border-slate-200 shadow-sm shrink-0" onerror="this.style.display='none'">` : `<span class="w-14 h-9 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-black text-slate-500 shrink-0">🏷️</span>`}
+                        ${stateFlagUrl ? `<img src="${stateFlagUrl}" alt="Bandeira de ${escapeHtml(block.name)}" loading="lazy" class="w-14 h-9 sm:w-16 sm:h-10 object-cover rounded-md border border-slate-200 shadow-sm shrink-0" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden')"><span class="hidden w-14 h-9 rounded-md bg-slate-50 border border-slate-200 items-center justify-center text-2xl shrink-0">${nicheIcon}</span>` : `<span class="w-14 h-9 rounded-md bg-gradient-to-br from-blue-50 to-emerald-50 border border-slate-200 flex items-center justify-center text-2xl shrink-0" role="img" aria-label="Identificação de ${escapeHtml(block.name)}">${categoryFlag || nicheIcon}</span>`}
                         <div class="min-w-0 flex-1">
                             <span class="block truncate text-slate-900 font-bold" id="title-text-${block.id}">${escapeHtml(block.name)}</span>
                             <span class="text-[10px] text-slate-500 font-medium">Explore grupos e oportunidades neste estado</span>
