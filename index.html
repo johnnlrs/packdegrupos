@@ -175,8 +175,6 @@
 
             <!-- CONTEÚDO DINÂMICO DE BLOCOS -->
             <div id="dynamic-blocks-container" class="space-y-6"></div>
-            <!-- PAINEL NACIONAL DE MARKETPLACES: FORA DOS EXPANSÍVEIS -->
-            <section id="national-marketplace-dashboard" class="mt-8" aria-label="Painel nacional de produtos e tendências dos marketplaces"></section>
             <section id="pending-access-panel" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
                 <div class="max-w-xl mx-auto text-center">
                     <div class="text-4xl mb-3">🔐</div>
@@ -1352,6 +1350,16 @@
                 div.appendChild(header);
                 div.appendChild(contentDiv);
                 container.appendChild(div);
+
+                // Insere o painel nacional exatamente no meio da sequência de caixas.
+                if (index === Math.floor((uniqueBlocks.length - 1) / 2)) {
+                    const nationalDashboard = document.createElement('section');
+                    nationalDashboard.id = 'national-marketplace-dashboard';
+                    nationalDashboard.className = 'my-8';
+                    nationalDashboard.setAttribute('aria-label', 'Painel nacional de produtos e tendências dos marketplaces');
+                    nationalDashboard.dataset.monitorType = 'national';
+                    container.appendChild(nationalDashboard);
+                }
             });
 
             if (blocosAbertos.length > 0 && sessionRole !== 'guest' && sessionRole !== 'on_hold') {
