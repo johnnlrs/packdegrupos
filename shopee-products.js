@@ -48,7 +48,7 @@
         }).filter(Boolean);
 
         if (!cards.length) {
-            container.remove();
+            renderUnavailable(container, 'Nenhum produto válido foi recebido da Shopee.');
             return;
         }
 
@@ -71,14 +71,30 @@
         });
     }
 
+    function renderUnavailable(container, message) {
+        container.innerHTML = '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">' +
+            '<div><h4 class="text-sm font-extrabold text-slate-900">🛍️ Produtos para divulgar</h4>' +
+            '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>' +
+            '<button type="button" data-shopee-retry class="shrink-0 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2">Tentar novamente</button></div>';
+        container.querySelector('[data-shopee-retry]').addEventListener('click', function () {
+            container.dataset.shopeeLoaded = '0';
+            container.innerHTML = '<p class="text-xs text-slate-500">Carregando produtos...</p>';
+            window.renderShopeeProducts('brasil', 'Brasil', container);
+        });
+    }
+
     window.renderShopeeProducts = function (blockId, blockName, container) {
         if (!container || container.dataset.shopeeLoaded === '1') return;
         container.dataset.shopeeLoaded = '1';
         loadProducts().then(function (products) {
+            if (!products.length) {
+                renderUnavailable(container, 'A Shopee não retornou produtos nesta consulta.');
+                return;
+            }
             renderCards(container, products);
         }).catch(function (error) {
-            console.info('Sugestões Shopee indisponíveis no momento:', error.code || error.message);
-            container.remove();
+            console.error('Falha ao carregar produtos Shopee:', error.code || error.message);
+            renderUnavailable(container, 'Não foi possível carregar os produtos agora. Você pode tentar novamente.');
         });
     };
 })();
