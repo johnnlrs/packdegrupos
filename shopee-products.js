@@ -77,22 +77,47 @@
             return;
         }
 
+        const salesRank = products
+            .map(function (p) { return { name: String(p.productName || ''), sales: Math.max(0, Number(p.sales) || 0) }; })
+            .filter(function (p) { return p.sales > 0; })
+            .sort(function (a, b) { return b.sales - a.sales; })
+            .slice(0, 5);
+        const maxSales = Math.max(1, ...salesRank.map(function (p) { return p.sales; }));
+        const salesChart = salesRank.length
+            ? salesRank.map(function (p) {
+                const width = Math.max(4, (p.sales / maxSales) * 100);
+                return '<div class="grid grid-cols-[minmax(0,1fr)_2fr_auto] items-center gap-2 text-[10px]"><span class="truncate text-slate-700 font-semibold">' + escapeHtml(p.name) + '</span><div class="h-2 rounded-full bg-emerald-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:' + width + '%"></div></div><strong class="text-slate-700 tabular-nums">' + p.sales.toLocaleString('pt-BR') + '</strong></div>';
+            }).join('')
+            : '<p class="text-[10px] text-slate-500">A plataforma não informou volume de vendas para os produtos desta consulta.</p>';
+        const priceBuckets = [
+            { label: 'Até R$ 100', count: products.filter(function (p) { return Number(p.price) <= 100; }).length },
+            { label: 'R$ 100–300', count: products.filter(function (p) { return Number(p.price) > 100 && Number(p.price) <= 300; }).length },
+            { label: 'Acima de R$ 300', count: products.filter(function (p) { return Number(p.price) > 300; }).length }
+        ];
+        const maxBucket = Math.max(1, ...priceBuckets.map(function (b) { return b.count; }));
+        const priceChart = priceBuckets.map(function (b) {
+            return '<div class="grid grid-cols-[5.5rem_minmax(0,1fr)_1.2rem] items-center gap-2 text-[10px]"><span class="text-slate-600">' + b.label + '</span><div class="h-2 rounded-full bg-blue-100 overflow-hidden"><div class="h-full rounded-full bg-blue-500" style="width:' + (b.count / maxBucket * 100) + '%"></div></div><strong class="text-slate-700 tabular-nums">' + b.count + '</strong></div>';
+        }).join('');
+
         const updatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
         const updateLabel = Number.isNaN(updatedAt.getTime()) ? 'Horário indisponível' :
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
-        const cityLabel = escapeHtml(cityName + (stateName ? ' · ' + stateName : ''));
+        const cityLabel = escapeHtml(cityName ? cityName + (stateName ? ' · ' + stateName : '') : (stateName || 'sua região'));
         container.innerHTML = '<div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-lime-50 via-emerald-50 to-green-100 p-4 sm:p-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">' +
-            '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Rastreador de oportunidades · Shopee</div>' +
+            '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Painel regional de oportunidades · Shopee</div>' +
             '<h4 class="text-lg sm:text-xl font-black text-slate-900">🛍️ MAIS VENDIDOS HOJE</h4>' +
-            '<p class="text-xs sm:text-sm text-slate-700 mt-1">Fizemos uma seleção geral de produtos em destaque para ajudar você a encontrar oportunidades de divulgação em <strong>' + cityLabel + '</strong>.</p>' +
-            '<p class="text-[10px] text-slate-600 mt-1">Acompanhe os produtos, afilie-se na plataforma e divulgue nos grupos. O ranking é geral da Shopee, não representa vendas exclusivas desta cidade. A API não especifica se o número de vendas corresponde somente ao dia de hoje.</p></div>' +
+            '<p class="text-xs sm:text-sm text-slate-700 mt-1">Fizemos uma seleção de produtos em destaque para apoiar sua divulgação em <strong>' + cityLabel + '</strong>.</p>' +
+            '<p class="text-[10px] text-slate-600 mt-1">Acompanhe os produtos, afilie-se na plataforma e divulgue nos grupos. A Shopee não disponibiliza neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores abaixo refletem somente os dados recebidos da plataforma, não vendas locais ou exclusivamente de hoje.</p></div>' +
             '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
             '<button type="button" data-tracker-next aria-label="Próximos produtos" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">›</button></div></div>' +
             '<div class="flex flex-wrap gap-1.5 mb-3"><span class="rounded-full bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1">Shopee · ativo</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Mercado Livre · em preparação</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Amazon · em preparação</span></div>' +
             '<div data-tracker-track class="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-3" style="scrollbar-width: thin;">' + cards.join('') + '</div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">' +
+            '<section class="rounded-xl bg-white/85 border border-emerald-100 p-3"><h5 class="text-xs font-extrabold text-slate-800 mb-3">📊 Produtos com mais vendas informadas</h5><div class="space-y-2">' + salesChart + '</div><p class="text-[9px] text-slate-500 mt-2">Contagem informada pela Shopee; período não especificado.</p></section>' +
+            '<section class="rounded-xl bg-white/85 border border-blue-100 p-3"><h5 class="text-xs font-extrabold text-slate-800 mb-3">💰 Produtos por faixa de preço</h5><div class="space-y-3">' + priceChart + '</div><p class="text-[9px] text-slate-500 mt-2">Distribuição dos produtos desta seleção.</p></section></div>' +
             '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-t border-emerald-200/70 pt-2">' +
-            '<p class="text-[10px] text-slate-500">' + escapeHtml(updateLabel) + ' · atualização automática a cada 5 minutos</p>' +
+            '<p class="text-[10px] text-slate-500">' + escapeHtml(updateLabel) + ' · rastreamento atualizado a cada hora</p>' +
             '<p class="text-[10px] text-slate-500">Links de afiliado. Compras qualificadas podem gerar comissão.</p></div>' +
             '<div class="mt-3 rounded-xl bg-white/75 border border-emerald-100 p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Divulgue e ganhe com produtos afiliados</p><p class="text-[10px] text-slate-600 mt-0.5">Confira as condições de afiliação diretamente na plataforma.</p></div><span class="text-xl">📈</span></div></div>';
 
@@ -122,7 +147,7 @@
         container.dataset.stateName = stateName || '';
         container.dataset.cityName = cityName || '';
         containers.add(container);
-        if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 5 * 60 * 1000);
+        if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 60 * 60 * 1000);
         if (container.dataset.trackerLoaded === '1') return;
         container.dataset.trackerLoaded = '1';
         container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Consultando oportunidades de produtos...</div>';
