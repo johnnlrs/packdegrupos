@@ -1300,13 +1300,16 @@
                 }
 
                 const normalizedBlockName = String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-                const stateUF = ({
+                const stateEntries = Object.entries({
                     'acre':'ac','alagoas':'al','amapa':'ap','amazonas':'am','bahia':'ba','ceara':'ce','distrito federal':'df',
-                    'espirito santo':'es','goias':'go','maranhao':'ma','mato grosso':'mt','mato grosso do sul':'ms',
+                    'espirito santo':'es','goias':'go','maranhao':'ma','mato grosso do sul':'ms','mato grosso':'mt',
                     'minas gerais':'mg','para':'pa','paraiba':'pb','parana':'pr','pernambuco':'pe','piaui':'pi',
                     'rio de janeiro':'rj','rio grande do norte':'rn','rio grande do sul':'rs','rondonia':'ro',
                     'roraima':'rr','santa catarina':'sc','sao paulo':'sp','sergipe':'se','tocantins':'to'
-                })[normalizedBlockName] || '';
+                });
+                const stateByName = stateEntries.find(([name]) => normalizedBlockName === name || normalizedBlockName.includes(name));
+                const stateBySuffix = normalizedBlockName.match(/(?:^|[\\s/-])(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$/);
+                const stateUF = stateByName ? stateByName[1] : (stateBySuffix ? stateBySuffix[1] : '');
                 const countryFlags = { 'eua':'🇺🇸','estados unidos':'🇺🇸','portugal':'🇵🇹','brasil':'🇧🇷','argentina':'🇦🇷','paraguai':'🇵🇾','uruguai':'🇺🇾' };
                 const nicheIcon = /emprego|trabalho|vaga|curriculo/.test(normalizedBlockName) ? '💼'
                     : /venda|compra|oferta|promoc|desapego|marketplace/.test(normalizedBlockName) ? '🛍️'
