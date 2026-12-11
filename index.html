@@ -1056,14 +1056,15 @@
                 });
                 stateList.innerHTML = stateMarkup.join('');
             }
-            stateLinksSection.appendChild(stateList);
-            innerContainer.appendChild(stateLinksSection);
-
             // Painel nacional Shopee aparece no fluxo do expansível, antes das subcaixas.
             const stateTracker = document.createElement('section');
             stateTracker.className = "my-5";
             stateTracker.setAttribute('aria-label', 'Painel nacional de produtos mais vendidos na Shopee');
             innerContainer.appendChild(stateTracker);
+
+            stateLinksSection.appendChild(stateList);
+            innerContainer.appendChild(stateLinksSection);
+
 
             // --- 2. SUB-CAIXAS DE CIDADES ---
             const citiesSection = document.createElement('div');
