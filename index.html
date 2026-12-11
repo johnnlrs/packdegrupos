@@ -1204,6 +1204,16 @@
                 innerContainer.appendChild(adminForm);
             }
 
+            // --- 4. SUGESTÕES DE PRODUTOS AFILIADOS (módulo isolado) ---
+            if (sessionRole !== 'pending' && sessionRole !== 'on_hold') {
+                const affiliateSection = document.createElement('section');
+                affiliateSection.className = "pt-5 border-t border-slate-200";
+                innerContainer.appendChild(affiliateSection);
+                if (typeof window.renderShopeeProducts === 'function') {
+                    window.renderShopeeProducts(blockId, block.name, affiliateSection);
+                }
+            }
+
             contentDiv.appendChild(innerContainer);
             contentDiv.dataset.rendered = '1';
         }
@@ -1705,5 +1715,6 @@
         }
 
     </script>
+    <script src="/shopee-products.js" defer></script>
 </body>
 </html>

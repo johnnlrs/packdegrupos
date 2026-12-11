@@ -1,0 +1,90 @@
+const crypto = require('crypto');
+
+const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
+const PRODUCT_QUERY = [
+  '{',
+  '  productOfferV2(listType: 2, sortType: 2, page: 1, limit: 12) {',
+  '    nodes { itemId productName price imageUrl offerLink productLink sales ratingStar }',
+  '  }',
+  '}'
+].join('\n');
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ status: 'error', code: 'METHOD_NOT_ALLOWED', message: 'Método não permitido.' });
+  }
+
+  const appId = process.env.SHOPEE_APP_ID;
+  const secret = process.env.SHOPEE_APP_SECRET;
+  if (!appId || !secret) {
+    return res.status(503).json({ status: 'error', code: 'SHOPEE_NOT_CONFIGURED', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
+  }
+
+  try {
+    const body = JSON.stringify({ query: PRODUCT_QUERY });
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const signature = crypto.createHash('sha256')
+      .update(appId + timestamp + body + secret, 'utf8')
+      .digest('hex');
+
+    const response = await fetch(SHOPEE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'SHA256 Credential=' + appId + ', Timestamp=' + timestamp + ', Signature=' + signature
+      },
+      body
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    const apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
+    const apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
+
+    if (!response.ok || apiError || !payload.data) {
+      const accessDenied = apiCode === 10035;
+      return res.status(accessDenied ? 503 : 502).json({
+        status: 'error',
+        code: accessDenied ? 'SHOPEE_API_ACCESS_PENDING' : 'SHOPEE_API_ERROR',
+        message: 'As sugestões de produtos estão temporariamente indisponíveis.'
+      });
+    }
+
+    const nodes = payload.data.productOfferV2 && Array.isArray(payload.data.productOfferV2.nodes)
+      ? payload.data.productOfferV2.nodes : [];
+    const products = nodes.map((item) => {
+      const imageUrl = safeHttpsUrl(item && item.imageUrl);
+      const affiliateUrl = safeHttpsUrl(item && item.offerLink);
+      const price = Number(item && item.price);
+      const productName = sanitizeText(item && item.productName, 140);
+      if (!imageUrl || !affiliateUrl || !productName || !Number.isFinite(price) || price < 0) return null;
+      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl };
+    }).filter(Boolean);
+
+    return res.status(200).json({ status: 'success', source: 'shopee', updatedAt: new Date().toISOString(), products });
+  } catch (error) {
+    console.error('Shopee Affiliate API request failed:', error && error.message ? error.message : 'unknown error');
+    return res.status(502).json({ status: 'error', code: 'SHOPEE_API_ERROR', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
+  }
+};
+
+function safeHttpsUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' ? url.toString() : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function sanitizeText(value, maxLength) {
+  return String(value == null ? '' : value)
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
