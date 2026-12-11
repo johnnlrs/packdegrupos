@@ -1029,6 +1029,16 @@
             `;
             innerContainer.appendChild(stateHero);
 
+            // Monitor regional aparece antes dos links gerais; os dados permanecem identificados como nacionais.
+            const regionalDashboard = document.createElement('section');
+            regionalDashboard.className = "mb-5";
+            regionalDashboard.dataset.monitorType = 'regional';
+            regionalDashboard.setAttribute('aria-label', 'Monitor de oportunidades da região ' + block.name);
+            if (sessionRole !== 'pending' && sessionRole !== 'on_hold' && typeof window.renderShopeeProducts === 'function') {
+                window.renderShopeeProducts(block.name, '', regionalDashboard);
+            }
+            innerContainer.appendChild(regionalDashboard);
+
             // --- 1. LINKS GERAIS DO ESTADO ---
             const stateLinksSection = document.createElement('div');
             stateLinksSection.className = "space-y-3";
