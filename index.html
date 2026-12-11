@@ -1056,8 +1056,15 @@
                 });
                 stateList.innerHTML = stateMarkup.join('');
             }
+            // Painel nacional Shopee aparece no fluxo do expansível, antes das subcaixas.
+            const stateTracker = document.createElement('section');
+            stateTracker.className = "my-5";
+            stateTracker.setAttribute('aria-label', 'Painel nacional de produtos mais vendidos na Shopee');
+            innerContainer.appendChild(stateTracker);
+
             stateLinksSection.appendChild(stateList);
             innerContainer.appendChild(stateLinksSection);
+
 
             // --- 2. SUB-CAIXAS DE CIDADES ---
             const citiesSection = document.createElement('div');
@@ -1195,13 +1202,6 @@
 
             innerContainer.appendChild(citiesSection);
 
-            // --- 2.5 PAINEL REGIONAL DE PRODUTOS E INDICADORES ---
-            const stateTracker = document.createElement('section');
-            stateTracker.className = "mt-5";
-            stateTracker.setAttribute('aria-label', 'Painel regional de produtos e tendências');
-            innerContainer.appendChild(stateTracker);
-
-
             // --- 3. FORMULÁRIO DE GERENCIAMENTO GERAL DO ESTADO ---
             if (sessionRole === 'admin') {
                 const adminForm = document.createElement('div');
@@ -1306,7 +1306,7 @@
                 const stateFlagUrl = stateUF ? 'https://strategicprojects.github.io/flags-brasil/flags/uf/' + stateUF + '.svg' : '';
                 header.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 w-full">
-                        ${stateFlagUrl ? `<img src="${stateFlagUrl}" alt="Bandeira de ${escapeHtml(block.name)}" loading="lazy" class="w-14 h-9 sm:w-16 sm:h-10 object-cover rounded-md border border-slate-200 shadow-sm shrink-0" onerror="this.style.display='none'">` : `<span class="w-14 h-9 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-black text-slate-500 shrink-0">BR</span>`}
+                        ${stateFlagUrl ? `<img src="${stateFlagUrl}" alt="Bandeira de ${escapeHtml(block.name)}" loading="lazy" class="w-14 h-9 sm:w-16 sm:h-10 object-cover rounded-md border border-slate-200 shadow-sm shrink-0" onerror="this.style.display='none'">` : `<span class="w-14 h-9 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-black text-slate-500 shrink-0">🏷️</span>`}
                         <div class="min-w-0 flex-1">
                             <span class="block truncate text-slate-900 font-bold" id="title-text-${block.id}">${escapeHtml(block.name)}</span>
                             <span class="text-[10px] text-slate-500 font-medium">Explore grupos e oportunidades neste estado</span>
