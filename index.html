@@ -1216,7 +1216,7 @@
 
             contentDiv.appendChild(innerContainer);
             contentDiv.dataset.rendered = '1';
-            if (stateTracker && typeof window.renderShopeeProducts === 'function' && sessionRole !== 'guest' && sessionRole !== 'pending' && sessionRole !== 'on_hold') {
+            if (stateTracker && typeof window.renderShopeeProducts === 'function' && sessionRole !== 'pending' && sessionRole !== 'on_hold') {
                 window.renderShopeeProducts(block.name, '', stateTracker);
             }
         }
