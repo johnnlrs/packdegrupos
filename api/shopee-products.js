@@ -1,13 +1,23 @@
 const crypto = require('crypto');
 
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
-const PRODUCT_QUERY = [
-  '{',
-  '  productOfferV2(listType: 2, sortType: 2, page: 1, limit: 12) {',
-  '    nodes { itemId productName price imageUrl offerLink productLink sales ratingStar }',
-  '  }',
-  '}'
-].join('\n');
+const CATEGORY_KEYWORDS = Object.freeze({
+  employment: 'curso profissionalizante concurso público',
+  popular: 'mais vendidos',
+  adult: 'lingerie sensual moda íntima'
+});
+
+function buildProductQuery(category) {
+  const keyword = CATEGORY_KEYWORDS[category];
+  const keywordArgument = keyword ? 'keyword: ' + JSON.stringify(keyword) + ', ' : '';
+  return [
+    '{',
+    '  productOfferV2(' + keywordArgument + 'listType: 2, sortType: 2, page: 1, limit: 12) {',
+    '    nodes { itemId productName price imageUrl offerLink productLink sales ratingStar }',
+    '  }',
+    '}'
+  ].join('\\n');
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=600');
