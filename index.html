@@ -175,7 +175,7 @@
 
             <!-- CONTEÚDO DINÂMICO DE BLOCOS -->
             <div id="dynamic-blocks-container" class="space-y-6"></div>
-            <!-- PAINEL NACIONAL DE MARKETPLACES: FORA DOS EXPANSÍVEIS -->
+            <!-- PAINEL NACIONAL DE MARKETPLACES: MANTIDO ABAIXO DOS BLOCOS -->
             <section id="national-marketplace-dashboard" class="mt-8" aria-label="Painel nacional de produtos e tendências dos marketplaces"></section>
             <section id="pending-access-panel" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-amber-200">
                 <div class="max-w-xl mx-auto text-center">
@@ -1031,6 +1031,40 @@
             `;
             innerContainer.appendChild(stateHero);
 
+            // Monitor regional com a mesma apresentação do painel nacional.
+            // Os produtos continuam sendo dados nacionais enquanto a API não oferecer recorte geográfico.
+            const regionalDashboard = document.createElement('section');
+            regionalDashboard.className = "mb-5";
+            regionalDashboard.setAttribute('aria-label', 'Monitor regional de marketplaces: ' + block.name);
+
+            const normalizedRegionName = String(block.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+            const regionalCapitals = {
+                'acre':'Rio Branco','alagoas':'Maceió','amapa':'Macapá','amazonas':'Manaus','bahia':'Salvador',
+                'ceara':'Fortaleza','distrito federal':'Brasília','espirito santo':'Vitória','goias':'Goiânia',
+                'maranhao':'São Luís','mato grosso':'Cuiabá','mato grosso do sul':'Campo Grande',
+                'minas gerais':'Belo Horizonte','para':'Belém','paraiba':'João Pessoa','parana':'Curitiba',
+                'pernambuco':'Recife','piaui':'Teresina','rio de janeiro':'Rio de Janeiro',
+                'rio grande do norte':'Natal','rio grande do sul':'Porto Alegre','rondonia':'Porto Velho',
+                'roraima':'Boa Vista','santa catarina':'Florianópolis','sao paulo':'São Paulo',
+                'sergipe':'Aracaju','tocantins':'Palmas'
+            };
+            const matchedState = Object.keys(regionalCapitals).find(name => normalizedRegionName === name || normalizedRegionName.includes(name));
+            const regionalCapital = matchedState ? regionalCapitals[matchedState] : '';
+            const regionalCities = (blockData.cities || [])
+                .map(city => String(city.name || '').trim())
+                .filter((name, index, all) => name && name.toLowerCase() !== regionalCapital.toLowerCase() && all.indexOf(name) === index);
+            const regionalProductsContainer = document.createElement('div');
+            regionalProductsContainer.dataset.monitorType = 'regional';
+            regionalProductsContainer.dataset.regionCapital = regionalCapital;
+            regionalProductsContainer.dataset.regionCities = regionalCities.join(', ');
+            regionalDashboard.appendChild(regionalProductsContainer);
+            innerContainer.appendChild(regionalDashboard);
+            if (typeof window.renderShopeeProducts === 'function') {
+                window.renderShopeeProducts(block.name, '', regionalProductsContainer);
+            } else {
+                regionalProductsContainer.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Monitor regional indisponível no momento. Os links dos grupos permanecem abaixo.</p>';
+            }
+
             // --- 1. LINKS GERAIS DO ESTADO ---
             const stateLinksSection = document.createElement('div');
             stateLinksSection.className = "space-y-3";
@@ -1308,7 +1342,7 @@
                     'roraima':'rr','santa catarina':'sc','sao paulo':'sp','sergipe':'se','tocantins':'to'
                 });
                 const stateByName = stateEntries.find(([name]) => normalizedBlockName === name || normalizedBlockName.includes(name));
-                const stateBySuffix = normalizedBlockName.match(/(?:^|[\\s/-])(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$/);
+                const stateBySuffix = normalizedBlockName.match(/(?:^|\s)(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\s*$/);
                 const stateUF = stateByName ? stateByName[1] : (stateBySuffix ? stateBySuffix[1] : '');
                 const countryFlags = { 'eua':'🇺🇸','estados unidos':'🇺🇸','portugal':'🇵🇹','brasil':'🇧🇷','argentina':'🇦🇷','paraguai':'🇵🇾','uruguai':'🇺🇾' };
                 const nicheIcon = /emprego|trabalho|vaga|curriculo/.test(normalizedBlockName) ? '💼'
@@ -1352,6 +1386,7 @@
                 div.appendChild(header);
                 div.appendChild(contentDiv);
                 container.appendChild(div);
+
             });
 
             if (blocosAbertos.length > 0 && sessionRole !== 'guest' && sessionRole !== 'on_hold') {
