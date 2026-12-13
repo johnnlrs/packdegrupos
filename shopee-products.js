@@ -41,17 +41,8 @@
             ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(container.dataset.stateName || 'ESTADO').toUpperCase()
             : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         container.innerHTML = '<div class="rounded-xl bg-white/80 border border-amber-200 p-4">' +
-            '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">' +
-            '<div><h4 class="text-sm font-extrabold text-slate-900">' + unavailableTitle + '</h4>' +
-            '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>' +
-            '<button type="button" data-tracker-retry class="shrink-0 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2">Atualizar agora</button></div></div>';
-        const retry = container.querySelector('[data-tracker-retry]');
-        if (retry) retry.addEventListener('click', function () {
-            retry.disabled = true;
-            retry.textContent = 'Atualizando...';
-            loadProducts(true).then(function (payload) { renderCards(container, payload); })
-                .catch(function () { renderUnavailable(container, 'Não foi possível atualizar agora. Tente novamente em instantes.'); });
-        });
+            '<h4 class="text-sm font-extrabold text-slate-900">' + unavailableTitle + '</h4>' +
+            '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>';
     }
 
     function renderCards(container, payload) {
@@ -114,13 +105,13 @@
         const updateLabel = Number.isNaN(updatedAt.getTime()) ? 'Horário indisponível' :
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
         const isRegional = container.dataset.monitorType === 'regional';
-        const monitorTitle = isRegional ? 'Monitor de oportunidades · ' + escapeHtml(stateName || 'Região') : 'Monitor nacional de marketplaces · Brasil';
+        const monitorTitle = isRegional ? 'Monitor regional de marketplaces · ' + escapeHtml(stateName || 'Estado') : 'Monitor nacional de marketplaces · Brasil';
         const heading = isRegional ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(stateName || 'ESTADO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         const intro = isRegional
-            ? 'Painel regional de consulta para ' + escapeHtml(stateName || 'este estado') + ', com referência à capital e aos principais interiores cadastrados. Compare os produtos e preços disponíveis para divulgação.'
+            ? 'Apanhado de produtos em destaque para consulta no estado de ' + escapeHtml(stateName || 'selecionado') + ', com identificação da capital e dos principais municípios do interior cadastrados. Compare a seleção e os preços para decidir o que divulgar nos grupos.'
             : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
         const dataNote = isRegional
-            ? 'Observação importante: a integração atual da Shopee fornece uma seleção nacional, sem filtro geográfico nem ranking de compras ou pesquisas por estado, capital ou município. Os produtos, preços e indicadores exibidos são nacionais e não representam vendas locais. A API também não informa buscas regionais em tempo real. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
+            ? 'Limitação dos dados: a integração ativa da Shopee retorna uma seleção nacional. Ainda não há filtro ou ranking de compras e pesquisas por estado, capital ou município. Assim, os produtos, preços e indicadores exibidos são nacionais e não representam vendas locais nem monitoramento regional em tempo real. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
             : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
         const regionalScope = isRegional
             ? '<p class="text-[10px] text-slate-600 mt-1"><strong>Área desta caixa:</strong> ' + escapeHtml(stateName || 'Estado') +
