@@ -1062,7 +1062,7 @@
             if (typeof window.renderShopeeProducts === 'function') {
                 const marketplaceCategory = /emprego|trabalho|vaga|curriculo/.test(normalizedRegionName) ? 'employment'
                     : /mais pedidos|mais procurados|mais vendidos|destaques/.test(normalizedRegionName) ? 'popular'
-                    : /(^|\\s)18(\\s|$)|adult|sensual|lingerie|moda intima|erot/.test(normalizedRegionName) ? 'adult' : '';
+                    : /(^|\s)\+?18(\s|$)|adult|sensual|lingerie|moda intima|erot/.test(normalizedRegionName) ? 'adult' : '';
                 window.renderShopeeProducts(block.name, '', regionalProductsContainer, marketplaceCategory);
             } else {
                 regionalProductsContainer.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Monitor regional indisponível no momento. Os links dos grupos permanecem abaixo.</p>';
