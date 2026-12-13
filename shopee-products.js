@@ -36,9 +36,13 @@
     }
 
     function renderUnavailable(container, message) {
+        const isRegional = container.dataset.monitorType === 'regional';
+        const unavailableTitle = isRegional
+            ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(container.dataset.stateName || 'ESTADO').toUpperCase()
+            : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         container.innerHTML = '<div class="rounded-xl bg-white/80 border border-amber-200 p-4">' +
             '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">' +
-            '<div><h4 class="text-sm font-extrabold text-slate-900">🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL</h4>' +
+            '<div><h4 class="text-sm font-extrabold text-slate-900">' + unavailableTitle + '</h4>' +
             '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>' +
             '<button type="button" data-tracker-retry class="shrink-0 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2">Atualizar agora</button></div></div>';
         const retry = container.querySelector('[data-tracker-retry]');
@@ -111,18 +115,25 @@
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
         const isRegional = container.dataset.monitorType === 'regional';
         const monitorTitle = isRegional ? 'Monitor de oportunidades · ' + escapeHtml(stateName || 'Região') : 'Monitor nacional de marketplaces · Brasil';
-        const heading = isRegional ? '🛍️ OPORTUNIDADES PARA DIVULGAÇÃO · ' + escapeHtml(stateName || 'REGIÃO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
+        const heading = isRegional ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(stateName || 'ESTADO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         const intro = isRegional
-            ? 'Seleção de produtos da Shopee para apoiar a divulgação nesta região. Compare preços e escolha ofertas adequadas ao público local.'
+            ? 'Painel regional de consulta para ' + escapeHtml(stateName || 'este estado') + ', com referência à capital e aos principais interiores cadastrados. Compare os produtos e preços disponíveis para divulgação.'
             : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
         const dataNote = isRegional
-            ? 'Atenção: a integração atual da Shopee fornece uma seleção nacional, sem filtro ou ranking de vendas por estado. Portanto, os produtos e indicadores exibidos aqui são nacionais e não representam vendas específicas desta região. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
+            ? 'Observação importante: a integração atual da Shopee fornece uma seleção nacional, sem filtro geográfico nem ranking de compras ou pesquisas por estado, capital ou município. Os produtos, preços e indicadores exibidos são nacionais e não representam vendas locais. A API também não informa buscas regionais em tempo real. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
             : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
+        const regionalScope = isRegional
+            ? '<p class="text-[10px] text-slate-600 mt-1"><strong>Área desta caixa:</strong> ' + escapeHtml(stateName || 'Estado') +
+                (container.dataset.regionCapital ? ' · <strong>Capital:</strong> ' + escapeHtml(container.dataset.regionCapital) : '') +
+                (container.dataset.regionCities ? ' · <strong>Interiores cadastrados:</strong> ' + escapeHtml(container.dataset.regionCities) : '') +
+                '</p>'
+            : '';
         container.innerHTML = '<div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-lime-50 via-emerald-50 to-green-100 p-4 sm:p-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">' +
             '<div class="min-w-0"><div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white/80 rounded-full px-3 py-1 mb-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> ' + monitorTitle + '</div>' +
             '<h4 class="text-lg sm:text-xl font-black text-slate-900">' + heading + '</h4>' +
             '<p class="text-xs sm:text-sm text-slate-700 mt-1">' + intro + '</p>' +
+            regionalScope +
             '<p class="text-[10px] text-slate-600 mt-1">' + dataNote + '</p></div>' +
             '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
             '<button type="button" data-tracker-next aria-label="Próximos produtos" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">›</button></div></div>' +
@@ -163,6 +174,7 @@
         if (!container) return;
         container.dataset.stateName = stateName || '';
         container.dataset.cityName = cityName || '';
+        container.dataset.monitorType = container.dataset.monitorType || (stateName ? 'regional' : 'national');
         containers.add(container);
         if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 60 * 60 * 1000);
         if (container.dataset.trackerLoaded === '1') return;
