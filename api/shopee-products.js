@@ -25,7 +25,11 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const body = JSON.stringify({ query: PRODUCT_QUERY });
+    const requestedCategory = typeof req.query.category === 'string' ? req.query.category : '';
+    if (requestedCategory && !Object.prototype.hasOwnProperty.call(CATEGORY_KEYWORDS, requestedCategory)) {
+      return res.status(400).json({ status: 'error', code: 'INVALID_CATEGORY', message: 'Categoria de produtos inválida.' });
+    }
+    const body = JSON.stringify({ query: buildProductQuery(requestedCategory) });
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const signature = crypto.createHash('sha256')
       .update(appId + timestamp + body + secret, 'utf8')
@@ -64,7 +68,7 @@ module.exports = async function handler(req, res) {
       return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
     }).filter(Boolean);
 
-    return res.status(200).json({ status: 'success', source: 'shopee', updatedAt: new Date().toISOString(), products });
+    return res.status(200).json({ status: 'success', source: 'shopee', category: requestedCategory, keyword: CATEGORY_KEYWORDS[requestedCategory] || null, updatedAt: new Date().toISOString(), products });
   } catch (error) {
     console.error('Shopee Affiliate API request failed:', error && error.message ? error.message : 'unknown error');
     return res.status(502).json({ status: 'error', code: 'SHOPEE_API_ERROR', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
