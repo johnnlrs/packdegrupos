@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    let productsRequest = null;
+    const productsRequests = new Map();
     let refreshTimer = null;
     const containers = new Set();
     const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -11,10 +11,12 @@
         });
     }
 
-    function loadProducts(forceRefresh) {
-        if (forceRefresh) productsRequest = null;
-        if (!productsRequest) {
-            productsRequest = fetch('/api/shopee-products', {
+    function loadProducts(category, forceRefresh) {
+        const key = category || 'general';
+        if (forceRefresh) productsRequests.delete(key);
+        if (!productsRequests.has(key)) {
+            const query = category ? '?category=' + encodeURIComponent(category) : '';
+            const request = fetch('/api/shopee-products' + query, {
                 method: 'GET',
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
@@ -28,18 +30,23 @@
                 }
                 return payload;
             }).catch(function (error) {
-                productsRequest = null;
+                productsRequests.delete(key);
                 throw error;
             });
+            productsRequests.set(key, request);
         }
-        return productsRequest;
+        return productsRequests.get(key);
     }
 
     function renderUnavailable(container, message) {
-        const isRegional = container.dataset.monitorType === 'regional';
-        const unavailableTitle = isRegional
-            ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(container.dataset.stateName || 'ESTADO').toUpperCase()
-            : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
+        const category = container.dataset.productCategory || '';
+        const categoryNames = { employment: 'EMPREGO, PROFISSÕES E CONCURSOS', popular: 'PRODUTOS EM DESTAQUE · MAIS PEDIDOS', adult: 'SENSUALIDADE E MODA ÍNTIMA' };
+        const isRegional = container.dataset.monitorType === 'regional' && !category;
+        const unavailableTitle = category
+            ? '🛍️ ' + (categoryNames[category] || 'SELEÇÃO TEMÁTICA')
+            : isRegional
+                ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(container.dataset.stateName || 'ESTADO').toUpperCase()
+                : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         container.innerHTML = '<div class="rounded-xl bg-white/80 border border-amber-200 p-4">' +
             '<h4 class="text-sm font-extrabold text-slate-900">' + unavailableTitle + '</h4>' +
             '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>';
@@ -49,6 +56,13 @@
         const products = Array.isArray(payload.products) ? payload.products : [];
         const cityName = container.dataset.cityName || 'sua região';
         const stateName = container.dataset.stateName || '';
+        const category = payload.category || container.dataset.productCategory || '';
+        const categoryNames = { employment: 'EMPREGO, PROFISSÕES E CONCURSOS', popular: 'PRODUTOS EM DESTAQUE · MAIS PEDIDOS', adult: 'SENSUALIDADE E MODA ÍNTIMA' };
+        const categoryIntros = {
+            employment: 'Materiais de apoio para qualificação profissional, cursos práticos, ferramentas de trabalho, livros e preparação para concursos públicos.',
+            popular: 'Seleção de produtos em destaque relacionados à procura geral dentro do marketplace. A relevância é baseada na consulta de produtos da Shopee, não em dados de buscas do Google.',
+            adult: 'Seleção de moda íntima, lingerie e produtos de sensualidade permitidos pelas regras do marketplace.'
+        };
         const cards = products.map(function (product) {
             const image = escapeHtml(product.imageUrl);
             const name = escapeHtml(product.productName);
@@ -104,15 +118,23 @@
         const updatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
         const updateLabel = Number.isNaN(updatedAt.getTime()) ? 'Horário indisponível' :
             'Dados recebidos em ' + updatedAt.toLocaleString('pt-BR');
-        const isRegional = container.dataset.monitorType === 'regional';
-        const monitorTitle = isRegional ? 'Monitor regional de marketplaces · ' + escapeHtml(stateName || 'Estado') : 'Monitor nacional de marketplaces · Brasil';
-        const heading = isRegional ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(stateName || 'ESTADO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
-        const intro = isRegional
-            ? 'Apanhado de produtos em destaque para consulta no estado de ' + escapeHtml(stateName || 'selecionado') + ', com identificação da capital e dos principais municípios do interior cadastrados. Compare a seleção e os preços para decidir o que divulgar nos grupos.'
-            : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
-        const dataNote = isRegional
-            ? 'Limitação dos dados: a integração ativa da Shopee retorna uma seleção nacional. Ainda não há filtro ou ranking de compras e pesquisas por estado, capital ou município. Assim, os produtos, preços e indicadores exibidos são nacionais e não representam vendas locais nem monitoramento regional em tempo real. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
-            : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
+        const isRegional = container.dataset.monitorType === 'regional' && !category;
+        const monitorTitle = category
+            ? 'Seleção temática · ' + (categoryNames[category] || 'Marketplace')
+            : isRegional ? 'Monitor regional de marketplaces · ' + escapeHtml(stateName || 'Estado') : 'Monitor nacional de marketplaces · Brasil';
+        const heading = category
+            ? '🛍️ ' + (categoryNames[category] || 'PRODUTOS EM DESTAQUE')
+            : isRegional ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(stateName || 'ESTADO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
+        const intro = category
+            ? (categoryIntros[category] || 'Produtos relacionados ao tema desta caixa de destaque.')
+            : isRegional
+                ? 'Apanhado de produtos em destaque para consulta no estado de ' + escapeHtml(stateName || 'selecionado') + ', com identificação da capital e dos principais municípios do interior cadastrados. Compare a seleção e os preços para decidir o que divulgar nos grupos.'
+                : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
+        const dataNote = category
+            ? 'Os resultados são produtos retornados pela busca temática da Shopee. Não representam ranking de pesquisas do Google, procura local ou garantia de vendas. Mercado Livre e Amazon ainda serão integrados.'
+            : isRegional
+                ? 'Limitação dos dados: a integração ativa da Shopee retorna uma seleção nacional. Ainda não há filtro ou ranking de compras e pesquisas por estado, capital ou município. Assim, os produtos, preços e indicadores exibidos são nacionais e não representam vendas locais nem monitoramento regional em tempo real. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
+                : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
         const regionalScope = isRegional
             ? '<p class="text-[10px] text-slate-600 mt-1"><strong>Área desta caixa:</strong> ' + escapeHtml(stateName || 'Estado') +
                 (container.dataset.regionCapital ? ' · <strong>Capital:</strong> ' + escapeHtml(container.dataset.regionCapital) : '') +
@@ -151,27 +173,29 @@
 
     function refreshAll() {
         if (!containers.size) return;
-        loadProducts(true).then(function (payload) {
-            containers.forEach(function (container) {
+        Array.from(containers).forEach(function (container) {
+            if (!container.isConnected) { containers.delete(container); return; }
+            const category = container.dataset.productCategory || '';
+            loadProducts(category, true).then(function (payload) {
                 if (container.isConnected) renderCards(container, payload);
-                else containers.delete(container);
+            }).catch(function (error) {
+                console.error('Falha ao atualizar rastreador de afiliados:', error.code || error.message);
             });
-        }).catch(function (error) {
-            console.error('Falha ao atualizar rastreador de afiliados:', error.code || error.message);
         });
     }
 
-    window.renderShopeeProducts = function (stateName, cityName, container) {
+    window.renderShopeeProducts = function (stateName, cityName, container, category) {
         if (!container) return;
         container.dataset.stateName = stateName || '';
         container.dataset.cityName = cityName || '';
+        container.dataset.productCategory = category || '';
         container.dataset.monitorType = container.dataset.monitorType || (stateName ? 'regional' : 'national');
         containers.add(container);
         if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 60 * 60 * 1000);
         if (container.dataset.trackerLoaded === '1') return;
         container.dataset.trackerLoaded = '1';
         container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Consultando oportunidades de produtos...</div>';
-        loadProducts(false).then(function (payload) { renderCards(container, payload); })
+        loadProducts(category || '', false).then(function (payload) { renderCards(container, payload); })
             .catch(function (error) {
                 console.error('Falha ao carregar rastreador de afiliados:', error.code || error.message);
                 renderUnavailable(container, 'Não foi possível carregar os produtos agora. Você pode tentar novamente.');
