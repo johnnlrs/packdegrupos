@@ -1013,6 +1013,22 @@
             const innerContainer = document.createElement('div');
             innerContainer.className = "p-5 space-y-6";
 
+            // Seleções temáticas pertencem às caixas personalizadas, nunca aos painéis estaduais.
+            const normalizedCustomBlockName = String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const thematicMarketplaceCategory = block.type === 'custom'
+                ? (/emprego|trabalho|vaga|curriculo|profissao|concurso|curso profissionalizante/.test(normalizedCustomBlockName) ? 'employment'
+                    : /mais pedidos|mais procurados|mais vendidos|destaques/.test(normalizedCustomBlockName) ? 'popular'
+                    : /(^|\s)\+?18(\s|$)|adult|sensual|lingerie|moda intima|erot/.test(normalizedCustomBlockName) ? 'adult' : '')
+                : '';
+            if (thematicMarketplaceCategory && typeof window.renderShopeeProducts === 'function') {
+                const thematicDashboard = document.createElement('section');
+                thematicDashboard.className = 'mb-5';
+                thematicDashboard.dataset.monitorType = 'thematic';
+                thematicDashboard.dataset.productCategory = thematicMarketplaceCategory;
+                innerContainer.appendChild(thematicDashboard);
+                window.renderShopeeProducts(block.name, '', thematicDashboard, thematicMarketplaceCategory);
+            }
+
             const stateHero = document.createElement('section');
             stateHero.className = "rounded-2xl overflow-hidden border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-emerald-50 shadow-sm";
             stateHero.innerHTML = `
@@ -1060,10 +1076,7 @@
             regionalDashboard.appendChild(regionalProductsContainer);
             innerContainer.appendChild(regionalDashboard);
             if (typeof window.renderShopeeProducts === 'function') {
-                const marketplaceCategory = /emprego|trabalho|vaga|curriculo/.test(normalizedRegionName) ? 'employment'
-                    : /mais pedidos|mais procurados|mais vendidos|destaques/.test(normalizedRegionName) ? 'popular'
-                    : /(^|\s)\+?18(\s|$)|adult|sensual|lingerie|moda intima|erot/.test(normalizedRegionName) ? 'adult' : '';
-                window.renderShopeeProducts(block.name, '', regionalProductsContainer, marketplaceCategory);
+                window.renderShopeeProducts(block.name, '', regionalProductsContainer);
             } else {
                 regionalProductsContainer.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Monitor regional indisponível no momento. Os links dos grupos permanecem abaixo.</p>';
             }
