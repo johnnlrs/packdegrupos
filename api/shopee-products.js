@@ -16,7 +16,7 @@ function buildProductQuery(category) {
     '    nodes { itemId productName price imageUrl offerLink productLink sales ratingStar }',
     '  }',
     '}'
-  ].join('\\n');
+  ].join('\n');
 }
 
 module.exports = async function handler(req, res) {
