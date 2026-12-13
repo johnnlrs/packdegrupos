@@ -918,10 +918,6 @@
         }
 
         function toggleAccordion(id) {
-            if (sessionRole === 'guest') {
-                showLockModal();
-                return;
-            }
             if (sessionRole === 'pending') {
                 showToast("Conclua o pagamento para liberar o catálogo.", "🔒");
                 return;
