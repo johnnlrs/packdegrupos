@@ -1029,14 +1029,42 @@
             `;
             innerContainer.appendChild(stateHero);
 
-            // Monitor regional aparece antes dos links gerais; os dados permanecem identificados como nacionais.
+            // Painel regional compacto: identifica estado, capital e interiores cadastrados.
+            // Não simula métricas locais: as integrações atuais não entregam vendas/buscas por município.
             const regionalDashboard = document.createElement('section');
-            regionalDashboard.className = "mb-5";
-            regionalDashboard.dataset.monitorType = 'regional';
-            regionalDashboard.setAttribute('aria-label', 'Monitor de oportunidades da região ' + block.name);
-            if (sessionRole !== 'pending' && sessionRole !== 'on_hold' && typeof window.renderShopeeProducts === 'function') {
-                window.renderShopeeProducts(block.name, '', regionalDashboard);
-            }
+            regionalDashboard.className = "mb-5 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-emerald-50 p-3 sm:p-4";
+            regionalDashboard.setAttribute('aria-label', 'Monitor regional de marketplaces: ' + block.name);
+            const normalizedRegionName = String(block.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+            const regionalCapitals = {
+                'acre':'Rio Branco','alagoas':'Maceió','amapa':'Macapá','amazonas':'Manaus','bahia':'Salvador',
+                'ceara':'Fortaleza','distrito federal':'Brasília','espirito santo':'Vitória','goias':'Goiânia',
+                'maranhao':'São Luís','mato grosso':'Cuiabá','mato grosso do sul':'Campo Grande',
+                'minas gerais':'Belo Horizonte','para':'Belém','paraiba':'João Pessoa','parana':'Curitiba',
+                'pernambuco':'Recife','piaui':'Teresina','rio de janeiro':'Rio de Janeiro',
+                'rio grande do norte':'Natal','rio grande do sul':'Porto Alegre','rondonia':'Porto Velho',
+                'roraima':'Boa Vista','santa catarina':'Florianópolis','sao paulo':'São Paulo',
+                'sergipe':'Aracaju','tocantins':'Palmas'
+            };
+            const matchedState = Object.keys(regionalCapitals).find(name => normalizedRegionName === name || normalizedRegionName.includes(name));
+            const regionalCapital = matchedState ? regionalCapitals[matchedState] : '';
+            const regionalCities = (blockData.cities || [])
+                .map(city => String(city.name || '').trim())
+                .filter((name, index, all) => name && name.toLowerCase() !== regionalCapital.toLowerCase() && all.indexOf(name) === index);
+            const cityPreview = regionalCities.slice(0, 6);
+            const cityMarkup = cityPreview.length
+                ? cityPreview.map(name => '<span class="inline-flex rounded-full bg-white border border-blue-100 px-2.5 py-1 text-[10px] font-semibold text-slate-700">📍 ' + escapeHtml(name) + '</span>').join('')
+                : '<span class="text-[10px] text-slate-500">Nenhuma cidade do interior cadastrada nesta caixa ainda.</span>';
+            regionalDashboard.innerHTML =
+                '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                        '<span class="inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-800 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide">📍 Monitor regional de marketplaces</span>' +
+                        '<h4 class="mt-2 text-sm sm:text-base font-black text-slate-900">🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(block.name).toUpperCase() + '</h4>' +
+                        '<p class="text-[10px] text-slate-600 mt-1">' + (regionalCapital ? '<strong>Capital:</strong> ' + escapeHtml(regionalCapital) + ' · ' : '') + '<strong>Interiores cadastrados:</strong> ' + regionalCities.length + '</p>' +
+                    '</div>' +
+                    '<span class="shrink-0 rounded-full bg-amber-100 text-amber-800 px-2.5 py-1 text-[9px] font-bold">Dados locais indisponíveis</span>' +
+                '</div>' +
+                '<div class="flex flex-wrap gap-1.5 mt-3">' + cityMarkup + (regionalCities.length > 6 ? '<span class="text-[10px] text-slate-500 self-center">+' + (regionalCities.length - 6) + ' cidades</span>' : '') + '</div>' +
+                '<p class="mt-3 pt-2 border-t border-blue-100 text-[10px] leading-relaxed text-slate-600">A Shopee e as demais integrações atualmente conectadas não fornecem ranking confiável de compras e pesquisas em tempo real por estado, capital ou município. Este painel identifica a área atendida e as cidades cadastradas; não inventa vendas locais. O monitor nacional permanece separado, com os dados efetivamente disponíveis.</p>';
             innerContainer.appendChild(regionalDashboard);
 
             // --- 1. LINKS GERAIS DO ESTADO ---
