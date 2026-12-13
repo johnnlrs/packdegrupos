@@ -918,6 +918,10 @@
         }
 
         function toggleAccordion(id) {
+            if (sessionRole === 'guest') {
+                showLockModal();
+                return;
+            }
             if (sessionRole === 'pending') {
                 showToast("Conclua o pagamento para liberar o catálogo.", "🔒");
                 return;
@@ -1342,7 +1346,7 @@
                     'roraima':'rr','santa catarina':'sc','sao paulo':'sp','sergipe':'se','tocantins':'to'
                 });
                 const stateByName = stateEntries.find(([name]) => normalizedBlockName === name || normalizedBlockName.includes(name));
-                const stateBySuffix = normalizedBlockName.match(/(?:^|[\\s/-])(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$/);
+                const stateBySuffix = normalizedBlockName.match(/(?:^|\s)(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\s*$/);
                 const stateUF = stateByName ? stateByName[1] : (stateBySuffix ? stateBySuffix[1] : '');
                 const countryFlags = { 'eua':'🇺🇸','estados unidos':'🇺🇸','portugal':'🇵🇹','brasil':'🇧🇷','argentina':'🇦🇷','paraguai':'🇵🇾','uruguai':'🇺🇾' };
                 const nicheIcon = /emprego|trabalho|vaga|curriculo/.test(normalizedBlockName) ? '💼'
