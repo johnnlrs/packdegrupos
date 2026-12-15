@@ -1,7 +1,27 @@
 (function () {
     'use strict';
     const productsRequests = new Map();
+    const fetchQueue = [];
+    let activeFetches = 0;
     let refreshTimer = null;
+
+    function queuedFetch(url, options) {
+        return new Promise(function (resolve, reject) {
+            fetchQueue.push({ url: url, options: options, resolve: resolve, reject: reject });
+            pumpFetchQueue();
+        });
+    }
+
+    function pumpFetchQueue() {
+        while (activeFetches < 2 && fetchQueue.length) {
+            const job = fetchQueue.shift();
+            activeFetches += 1;
+            fetch(job.url, job.options).then(job.resolve, job.reject).finally(function () {
+                activeFetches -= 1;
+                pumpFetchQueue();
+            });
+        }
+    }
     const containers = new Set();
     const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -22,7 +42,7 @@
             if (state) params.set('state', state);
             if (city) params.set('city', city);
             const query = params.toString() ? '?' + params.toString() : '';
-            const request = fetch('/api/shopee-products' + query, {
+            const request = queuedFetch('/api/shopee-products' + query, {
                 method: 'GET',
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
