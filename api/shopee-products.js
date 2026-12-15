@@ -7,10 +7,35 @@ const CATEGORY_KEYWORDS = Object.freeze({
   adult: 'lingerie sensual moda íntima'
 });
 
+// A API de afiliados não oferece ranking de vendas por estado. Para as vitrines
+// regionais, alternamos consultas por categorias de consumo amplo e ordenamos
+// os resultados pelo volume de vendas informado pela própria Shopee.
+const REGIONAL_DEMAND_TERMS = Object.freeze([
+  'fone bluetooth',
+  'air fryer',
+  'ventilador',
+  'smartwatch',
+  'liquidificador',
+  'kit ferramentas',
+  'cafeteira',
+  'caixa de som bluetooth',
+  'cadeira escritorio',
+  'protetor solar',
+  'fralda',
+  'aspirador de po'
+]);
+
+function regionalKeyword(state, city) {
+  const seed = String(city || state || 'brasil').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  let hash = 0;
+  for (let index = 0; index < seed.length; index += 1) hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
+  return REGIONAL_DEMAND_TERMS[hash % REGIONAL_DEMAND_TERMS.length];
+}
+
 function buildProductQuery(category, state, city) {
   const baseKeyword = CATEGORY_KEYWORDS[category] || '';
   const regionalTerm = city || state;
-  const keyword = category ? baseKeyword : regionalTerm;
+  const keyword = category ? baseKeyword : (regionalTerm ? regionalKeyword(state, city) : 'mais vendidos');
   const offerArguments = category === 'popular'
     ? 'listType: 0, sortType: 2, page: 1, limit: 12'
     : category
@@ -103,8 +128,8 @@ module.exports = async function handler(req, res) {
       .sort((a, b) => b.sales - a.sales)
       .slice(0, 12);
 
-    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=600');
-    return res.status(200).json({ status: 'success', source: 'shopee', category: requestedCategory, keyword: CATEGORY_KEYWORDS[requestedCategory] || null, updatedAt: new Date().toISOString(), products });
+    res.setHeader('Cache-Control', 'public, s-maxage=1200, stale-while-revalidate=120');
+    return res.status(200).json({ status: 'success', source: 'shopee', category: requestedCategory, keyword: requestedCategory ? (CATEGORY_KEYWORDS[requestedCategory] || null) : (state || city ? regionalKeyword(state, city) : 'mais vendidos'), updatedAt: new Date().toISOString(), products });
   } catch (error) {
     console.error('Shopee Affiliate API request failed:', error && error.message ? error.message : 'unknown error');
     return res.status(502).json({ status: 'error', code: 'SHOPEE_API_ERROR', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
