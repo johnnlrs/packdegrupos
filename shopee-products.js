@@ -177,12 +177,12 @@
         const intro = category
             ? (categoryIntros[category] || 'Produtos relacionados ao tema desta caixa de destaque.')
             : isRegional
-                ? 'Seleção de produtos da Shopee com busca direcionada para ' + escapeHtml(cityName && stateName ? cityName + ' · ' + stateName : stateName || cityName || 'sua região') + '. Compare as ofertas e escolha o que faz sentido divulgar nos grupos.'
+                ? 'Produtos de categorias de alta procura no marketplace, selecionados por volume de vendas informado pela Shopee para compor uma vitrine de divulgação em ' + escapeHtml(cityName && stateName ? cityName + ' · ' + stateName : stateName || cityName || 'sua região') + '.'
                 : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
         const dataNote = category
             ? 'Os resultados são produtos retornados pela busca temática da Shopee. Não representam ranking de pesquisas do Google, procura local ou garantia de vendas. Mercado Livre e Amazon ainda serão integrados.'
             : isRegional
-                ? 'Seleção orientada por termos do estado/cidade enviados à busca de produtos da Shopee. A plataforma não fornece neste retorno um ranking de compras por localização; portanto, isto não comprova vendas locais nem representa um ranking regional.'
+                ? 'A seleção prioriza produtos de categorias de consumo amplo e ordena os resultados pelas vendas informadas pela Shopee. A API não disponibiliza neste retorno vendas por estado/cidade; portanto, não é um ranking comprovado de compras locais.'
                 : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
         const regionalScope = isRegional
             ? '<p class="text-[10px] text-slate-600 mt-1"><strong>Área desta caixa:</strong> ' + escapeHtml(stateName || 'Estado') +
@@ -197,11 +197,13 @@
             '<p class="text-xs sm:text-sm text-slate-700 mt-1">' + intro + '</p>' +
             regionalScope +
             '<p class="text-[10px] text-slate-600 mt-1">' + dataNote + '</p></div>' +
-            '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-refresh class="rounded-full border border-emerald-300 bg-white px-3 h-9 text-[11px] font-bold text-emerald-800">↻ Atualizar</button><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
-            '<button type="button" data-tracker-next aria-label="Próximos produtos" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">›</button></div></div>' +
+            '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-refresh class="rounded-full border border-emerald-300 bg-white px-3 h-9 text-[11px] font-bold text-emerald-800">↻ Atualizar</button></div></div>' +
             '<div class="flex flex-wrap gap-1.5 mb-3"><span class="rounded-full bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1">Shopee · dados ativos</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Mercado Livre · integração futura</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Amazon · integração futura</span></div>' +
             statsMarkup +
-            '<div data-tracker-track class="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-3" style="scrollbar-width: thin;">' + cards.join('') + '</div>' +
+            '<div class="relative px-9 sm:px-10">' +
+            '<button type="button" data-tracker-prev aria-label="Produtos anteriores" class="absolute z-10 left-0 top-1/2 -translate-y-1/2 w-8 h-12 sm:w-9 sm:h-14 rounded-full border border-emerald-300 bg-white/95 shadow-md text-emerald-900 text-2xl font-bold">‹</button>' +
+            '<div data-tracker-track class="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-3" style="scrollbar-width:none; overflow-y:hidden; scroll-behavior:smooth; -ms-overflow-style:none;">' + cards.join('') + '</div>' +
+            '<button type="button" data-tracker-next aria-label="Próximos produtos" class="absolute z-10 right-0 top-1/2 -translate-y-1/2 w-8 h-12 sm:w-9 sm:h-14 rounded-full border border-emerald-300 bg-white/95 shadow-md text-emerald-900 text-2xl font-bold">›</button></div>' +
             '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">' +
             '<section class="rounded-xl bg-white/85 border border-emerald-100 p-3"><h5 class="text-xs font-extrabold text-slate-800 mb-3">📊 Destaques por vendas informadas pela Shopee</h5><div class="space-y-2">' + salesChart + '</div><p class="text-[9px] text-slate-500 mt-2">Contagem informada pela Shopee; período não especificado.</p></section>' +
             '<section class="rounded-xl bg-white/85 border border-blue-100 p-3"><h5 class="text-xs font-extrabold text-slate-800 mb-3">💰 Panorama de preços da ' + (isRegional ? 'seleção regional' : 'seleção nacional') + '</h5><div class="space-y-3">' + priceChart + '</div><p class="text-[9px] text-slate-500 mt-2">Distribuição dos produtos desta seleção.</p></section></div>' +
@@ -214,24 +216,21 @@
         const track = container.querySelector('[data-tracker-track]');
         if (container.__productSlideTimer) window.clearInterval(container.__productSlideTimer);
         if (track && track.children.length > 1) {
-            let slidePaused = false;
             const advanceSlide = function () {
-                if (slidePaused || document.visibilityState !== 'visible') return;
-                const maxScroll = track.scrollWidth - track.clientWidth;
+                if (document.visibilityState !== 'visible' || !track.isConnected) return;
+                const firstCard = track.querySelector('article');
+                if (!firstCard) return;
+                const step = firstCard.getBoundingClientRect().width + 12;
+                const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
                 if (maxScroll <= 4) return;
-                if (track.scrollLeft >= maxScroll - 8) {
+                if (track.scrollLeft >= maxScroll - 12) {
                     track.scrollTo({ left: 0, behavior: 'smooth' });
                 } else {
-                    const firstCard = track.querySelector('article');
-                    const step = firstCard ? firstCard.getBoundingClientRect().width + 12 : track.clientWidth * 0.8;
                     track.scrollBy({ left: step, behavior: 'smooth' });
                 }
             };
-            track.addEventListener('mouseenter', function () { slidePaused = true; });
-            track.addEventListener('mouseleave', function () { slidePaused = false; });
-            track.addEventListener('focusin', function () { slidePaused = true; });
-            track.addEventListener('focusout', function () { slidePaused = false; });
-            container.__productSlideTimer = window.setInterval(advanceSlide, 5000);
+            container.__productSlideTimer = window.setInterval(advanceSlide, 4000);
+            container.__productSlideKick = window.setTimeout(advanceSlide, 1200);
         }
         if (typeof window.refreshPackAccordionHeights === 'function') window.refreshPackAccordionHeights(container);
         const refreshButton = container.querySelector('[data-tracker-refresh]');
@@ -255,10 +254,12 @@
             });
         });
         container.querySelector('[data-tracker-prev]').addEventListener('click', function () {
-            track.scrollBy({ left: -track.clientWidth * 0.8, behavior: 'smooth' });
+            const firstCard = track.querySelector('article');
+            track.scrollBy({ left: -(firstCard ? firstCard.getBoundingClientRect().width + 12 : track.clientWidth * 0.8), behavior: 'smooth' });
         });
         container.querySelector('[data-tracker-next]').addEventListener('click', function () {
-            track.scrollBy({ left: track.clientWidth * 0.8, behavior: 'smooth' });
+            const firstCard = track.querySelector('article');
+            track.scrollBy({ left: firstCard ? firstCard.getBoundingClientRect().width + 12 : track.clientWidth * 0.8, behavior: 'smooth' });
         });
     }
 
@@ -398,7 +399,7 @@
         container.dataset.productCategory = category || '';
         container.dataset.monitorType = container.dataset.monitorType || (stateName && stateName !== 'Brasil' ? 'regional' : 'national');
         containers.add(container);
-        if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 60 * 60 * 1000);
+        if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 20 * 60 * 1000);
         if (container.dataset.trackerLoaded === '1') return;
         container.dataset.trackerLoaded = '1';
         container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Buscando ofertas da Shopee...</div>';
