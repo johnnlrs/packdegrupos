@@ -23,6 +23,7 @@
             activeFetches -= 1;
             pumpFetchQueue();
         });
+        pumpFetchQueue();
     }
     const containers = new Set();
     const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -376,7 +377,7 @@
         if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 60 * 60 * 1000);
         if (container.dataset.trackerLoaded === '1') return;
         container.dataset.trackerLoaded = '1';
-        container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Consultando oportunidades de produtos...</div>';
+        container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Buscando ofertas da Shopee...</div>';
         const isRegionalContainer = container.dataset.monitorType === 'regional';
         const stateForQuery = isRegionalContainer ? (stateName || '').replace(/\s*\([A-Z]{2}\)\s*$/, '') : '';
         const cityForQuery = isRegionalContainer ? (cityName || '') : '';
