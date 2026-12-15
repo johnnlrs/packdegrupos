@@ -846,6 +846,13 @@
             });
         }
 
+        // Disponibiliza explicitamente os controles usados pelos botões HTML.
+        // Isso evita que os cliques dependam de resolução implícita de escopo global.
+        window.toggleAccordion = toggleAccordion;
+        window.toggleCityAccordion = toggleCityAccordion;
+        window.toggleSimpleSection = toggleSimpleSection;
+        window.updateTutorialAccordionHeight = updateTutorialAccordionHeight;
+
         function toggleSimpleSection(contentId, arrowId) {
             const content = document.getElementById(contentId);
             const arrow = document.getElementById(arrowId);
