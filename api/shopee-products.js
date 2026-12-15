@@ -26,7 +26,7 @@ const REGIONAL_DEMAND_TERMS = Object.freeze([
 ]);
 
 function regionalKeyword(state, city) {
-  const seed = String(city || state || 'brasil').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  const seed = String(city || state || 'brasil').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let hash = 0;
   for (let index = 0; index < seed.length; index += 1) hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
   return REGIONAL_DEMAND_TERMS[hash % REGIONAL_DEMAND_TERMS.length];
