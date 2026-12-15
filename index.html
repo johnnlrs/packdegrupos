@@ -824,6 +824,7 @@
             if (!dashboard || sessionRole === 'pending' || sessionRole === 'on_hold') return;
             if (dashboard.dataset.trackerInitialized === '1') return;
             if (typeof window.renderShopeeProducts !== 'function') return;
+            dashboard.dataset.monitorType = 'national';
             dashboard.dataset.trackerInitialized = '1';
             window.renderShopeeProducts('Brasil', '', dashboard);
         }
