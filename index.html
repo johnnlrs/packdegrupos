@@ -824,6 +824,7 @@
             if (!dashboard || sessionRole === 'pending' || sessionRole === 'on_hold') return;
             if (dashboard.dataset.trackerInitialized === '1') return;
             if (typeof window.renderShopeeProducts !== 'function') return;
+            dashboard.dataset.monitorType = 'national';
             dashboard.dataset.trackerInitialized = '1';
             window.renderShopeeProducts('Brasil', '', dashboard);
         }
@@ -844,6 +845,13 @@
                 });
             });
         }
+
+        // Disponibiliza explicitamente os controles usados pelos botões HTML.
+        // Isso evita que os cliques dependam de resolução implícita de escopo global.
+        window.toggleAccordion = toggleAccordion;
+        window.toggleCityAccordion = toggleCityAccordion;
+        window.toggleSimpleSection = toggleSimpleSection;
+        window.updateTutorialAccordionHeight = updateTutorialAccordionHeight;
 
         function toggleSimpleSection(contentId, arrowId) {
             const content = document.getElementById(contentId);
@@ -1013,6 +1021,22 @@
             const innerContainer = document.createElement('div');
             innerContainer.className = "p-5 space-y-6";
 
+            // Seleções temáticas pertencem às caixas personalizadas, nunca aos painéis estaduais.
+            const normalizedCustomBlockName = String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const thematicMarketplaceCategory = block.type === 'custom'
+                ? (/emprego|trabalho|vaga|curriculo|profissao|concurso|curso profissionalizante/.test(normalizedCustomBlockName) ? 'employment'
+                    : /mais pedidos|mais procurados|mais vendidos|destaques/.test(normalizedCustomBlockName) ? 'popular'
+                    : /(^|\s)\+?18(\s|$)|adult|sensual|lingerie|moda intima|erot/.test(normalizedCustomBlockName) ? 'adult' : '')
+                : '';
+            if (thematicMarketplaceCategory && typeof window.renderShopeeProducts === 'function') {
+                const thematicDashboard = document.createElement('section');
+                thematicDashboard.className = 'mb-5';
+                thematicDashboard.dataset.monitorType = 'thematic';
+                thematicDashboard.dataset.productCategory = thematicMarketplaceCategory;
+                innerContainer.appendChild(thematicDashboard);
+                window.renderShopeeProducts(block.name, '', thematicDashboard, thematicMarketplaceCategory);
+            }
+
             const stateHero = document.createElement('section');
             stateHero.className = "rounded-2xl overflow-hidden border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-emerald-50 shadow-sm";
             stateHero.innerHTML = `
@@ -1031,7 +1055,8 @@
             `;
             innerContainer.appendChild(stateHero);
 
-            // Monitor regional com a mesma apresentação do painel nacional.
+            // Painel regional somente para blocos que correspondem a um estado brasileiro.
+            if (matchedState) {
             // Os produtos continuam sendo dados nacionais enquanto a API não oferecer recorte geográfico.
             const regionalDashboard = document.createElement('section');
             regionalDashboard.className = "mb-5";
@@ -1063,6 +1088,7 @@
                 window.renderShopeeProducts(block.name, '', regionalProductsContainer);
             } else {
                 regionalProductsContainer.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Monitor regional indisponível no momento. Os links dos grupos permanecem abaixo.</p>';
+            }
             }
 
             // --- 1. LINKS GERAIS DO ESTADO ---

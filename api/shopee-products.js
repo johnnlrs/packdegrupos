@@ -1,16 +1,36 @@
 const crypto = require('crypto');
 
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
-const PRODUCT_QUERY = [
-  '{',
-  '  productOfferV2(listType: 2, sortType: 2, page: 1, limit: 12) {',
-  '    nodes { itemId productName price imageUrl offerLink productLink sales ratingStar }',
-  '  }',
-  '}'
-].join('\n');
+const CATEGORY_KEYWORDS = Object.freeze({
+  employment: 'curso online',
+  popular: '',
+  adult: 'lingerie sensual moda íntima'
+});
+
+function buildProductQuery(category, state, city) {
+  const baseKeyword = CATEGORY_KEYWORDS[category] || '';
+  const regionalTerm = city || state;
+  const keyword = category ? baseKeyword : regionalTerm;
+  const offerArguments = category === 'popular'
+    ? 'listType: 0, sortType: 2, page: 1, limit: 12'
+    : category
+      ? 'keyword: ' + JSON.stringify(keyword) + ', sortType: 1, page: 1, limit: 30'
+      : keyword
+        ? 'keyword: ' + JSON.stringify(keyword) + ', listType: 0, sortType: 2, page: 1, limit: 12'
+        : 'listType: 0, sortType: 2, page: 1, limit: 12';
+  return [
+    '{',
+    '  productOfferV2(' + offerArguments + ') {',
+    '    nodes { itemId productName priceMin priceMax imageUrl offerLink productLink sales ratingStar }',
+    '  }',
+    '}'
+  ].join('\n');
+}
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=600');
+  // Nunca manter respostas de erro em cache: falhas temporárias da Shopee não podem
+  // deixar uma categoria indisponível por uma hora.
+  res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method !== 'GET') {
@@ -25,26 +45,39 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const body = JSON.stringify({ query: PRODUCT_QUERY });
-    const timestamp = Math.floor(Date.now() / 1000).toString();
-    const signature = crypto.createHash('sha256')
-      .update(appId + timestamp + body + secret, 'utf8')
-      .digest('hex');
+    const requestedCategory = typeof req.query.category === 'string' ? req.query.category : '';
+    if (requestedCategory && !Object.prototype.hasOwnProperty.call(CATEGORY_KEYWORDS, requestedCategory)) {
+      return res.status(400).json({ status: 'error', code: 'INVALID_CATEGORY', message: 'Categoria de produtos inválida.' });
+    }
+    const state = sanitizeRegion(req.query.state);
+    const city = sanitizeRegion(req.query.city);
+    if ((req.query.state && !state) || (req.query.city && !city)) {
+      return res.status(400).json({ status: 'error', code: 'INVALID_REGION', message: 'Região inválida.' });
+    }
+    const body = JSON.stringify({ query: buildProductQuery(requestedCategory, state, city) });
+    let result = await sendSignedRequest(body, appId, secret);
+    let response = result.response;
+    let payload = result.payload;
+    let apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
+    let apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
 
-    const response = await fetch(SHOPEE_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'SHA256 Credential=' + appId + ', Timestamp=' + timestamp + ', Signature=' + signature
-      },
-      body
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    const apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
-    const apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
+    // A Shopee pode responder 10000 temporariamente. Fazer até três novas
+    // tentativas com espera progressiva antes de informar indisponibilidade.
+    for (let attempt = 0; apiCode === 10000 && attempt < 3; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+      result = await sendSignedRequest(body, appId, secret);
+      response = result.response;
+      payload = result.payload;
+      apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
+      apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
+    }
 
     if (!response.ok || apiError || !payload.data) {
+      console.error('Shopee GraphQL response:', {
+        httpStatus: response.status,
+        code: apiCode,
+        message: apiError && typeof apiError.message === 'string' ? apiError.message.slice(0, 240) : 'GraphQL error'
+      });
       const accessDenied = apiCode === 10035;
       return res.status(accessDenied ? 503 : 502).json({
         status: 'error',
@@ -58,18 +91,57 @@ module.exports = async function handler(req, res) {
     const products = nodes.map((item) => {
       const imageUrl = safeHttpsUrl(item && item.imageUrl);
       const affiliateUrl = safeHttpsUrl(item && item.offerLink);
-      const price = Number(item && item.price);
+      const productUrl = safeShopeeProductUrl(item && item.productLink);
+      const price = Number(item && (item.priceMin || item.priceMax));
       const productName = sanitizeText(item && item.productName, 140);
       if (!imageUrl || !affiliateUrl || !productName || !Number.isFinite(price) || price < 0) return null;
-      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
-    }).filter(Boolean);
+      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, productUrl, sales: Math.max(0, Number(item.sales) || 0) };
+    }).filter(Boolean)
+      .filter((product) => requestedCategory !== 'employment' ||
+        (/(curso online|curso profissionalizante|curso de |apostila|preparat[oó]rio|enem|vestibular|material de estudo|qualifica[cç][aã]o|certifica[cç][aã]o|carreira|profiss[aã]o|t[eé]cnico|idioma|inform[aá]tica|forma[cç][aã]o|concurso.{0,25}(p[uú]blico|policial|militar)|(?:p[uú]blico|policial|militar).{0,25}concurso)/i.test(product.productName) &&
+          !/(tablet|celular|smartphone|garrafa|copo|caneca|bolsa|churrasco|vestido|tiara|coroa|brinquedo|gravador)/i.test(product.productName)))
+      .sort((a, b) => b.sales - a.sales)
+      .slice(0, 12);
 
-    return res.status(200).json({ status: 'success', source: 'shopee', updatedAt: new Date().toISOString(), products });
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=600');
+    return res.status(200).json({ status: 'success', source: 'shopee', category: requestedCategory, keyword: CATEGORY_KEYWORDS[requestedCategory] || null, updatedAt: new Date().toISOString(), products });
   } catch (error) {
     console.error('Shopee Affiliate API request failed:', error && error.message ? error.message : 'unknown error');
     return res.status(502).json({ status: 'error', code: 'SHOPEE_API_ERROR', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
   }
 };
+
+async function sendSignedRequest(body, appId, secret) {
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const signature = crypto.createHash('sha256')
+    .update(appId + timestamp + body + secret, 'utf8')
+    .digest('hex');
+  const response = await fetch(SHOPEE_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'SHA256 Credential=' + appId + ', Timestamp=' + timestamp + ', Signature=' + signature
+    },
+    body
+  });
+  const payload = await response.json().catch(() => ({}));
+  return { response, payload };
+}
+
+function sanitizeRegion(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
+function safeShopeeProductUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol !== 'https:' || !['shopee.com.br', 'www.shopee.com.br'].includes(url.hostname)) return '';
+    return url.toString();
+  } catch (_) {
+    return '';
+  }
+}
 
 function safeHttpsUrl(value) {
   try {
