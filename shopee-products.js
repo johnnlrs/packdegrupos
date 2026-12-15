@@ -194,6 +194,7 @@
     function closeShopeeOverlay() {
         const overlay = document.getElementById('pack-shopee-overlay');
         if (!overlay) return;
+        if (overlay.__packEscapeHandler) document.removeEventListener('keydown', overlay.__packEscapeHandler);
         overlay.remove();
         document.body.style.overflow = '';
     }
@@ -216,15 +217,21 @@
         const brand = document.createElement('strong');
         brand.textContent = 'PACK DE GRUPOS';
         brand.style.cssText = 'letter-spacing:.06em;margin-right:auto;';
-        const nav = document.createElement('button');
-        nav.type = 'button';
-        nav.textContent = 'Tutoriais';
-        nav.style.cssText = 'border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:7px 10px;background:transparent;color:white;cursor:pointer;';
-        nav.addEventListener('click', function () {
-            closeShopeeOverlay();
-            const tutorial = document.getElementById('content-tutorial-box');
-            if (tutorial) tutorial.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+        function navButton(label, targetId) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.style.cssText = 'border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:7px 10px;background:transparent;color:white;cursor:pointer;white-space:nowrap;';
+            button.addEventListener('click', function () {
+                closeShopeeOverlay();
+                const target = document.getElementById(targetId);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            return button;
+        }
+        const home = navButton('Início', 'main-content-area');
+        const groups = navButton('Grupos', 'dynamic-blocks-container');
+        const tutorials = navButton('Tutoriais', 'content-tutorial-box');
         const support = document.createElement('a');
         support.href = 'https://wa.me/5567981242187';
         support.target = '_blank';
@@ -237,7 +244,7 @@
         close.textContent = '×';
         close.style.cssText = 'width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#065f46;font-size:27px;line-height:1;cursor:pointer;margin-left:4px;';
         close.addEventListener('click', closeShopeeOverlay);
-        bar.append(brand, nav, support, close);
+        bar.append(brand, home, groups, tutorials, support, close);
         const frameWrap = document.createElement('div');
         frameWrap.style.cssText = 'position:relative;flex:1;min-height:0;background:#f8fafc;';
         const frame = document.createElement('iframe');
@@ -260,12 +267,10 @@
         overlay.addEventListener('click', function (event) {
             if (event.target === overlay) closeShopeeOverlay();
         });
-        document.addEventListener('keydown', function onEscape(event) {
-            if (event.key === 'Escape') {
-                closeShopeeOverlay();
-                document.removeEventListener('keydown', onEscape);
-            }
-        });
+        overlay.__packEscapeHandler = function (event) {
+            if (event.key === 'Escape') closeShopeeOverlay();
+        };
+        document.addEventListener('keydown', overlay.__packEscapeHandler);
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
         close.focus();
