@@ -7,8 +7,10 @@ const CATEGORY_KEYWORDS = Object.freeze({
   adult: 'lingerie sensual moda íntima'
 });
 
-function buildProductQuery(category) {
-  const keyword = CATEGORY_KEYWORDS[category];
+function buildProductQuery(category, state, city) {
+  const baseKeyword = CATEGORY_KEYWORDS[category] || '';
+  const regionalTerm = city || state;
+  const keyword = [baseKeyword, regionalTerm].filter(Boolean).join(' ');
   const keywordArgument = keyword ? 'keyword: ' + JSON.stringify(keyword) + ', ' : '';
   return [
     '{',
@@ -39,7 +41,12 @@ module.exports = async function handler(req, res) {
     if (requestedCategory && !Object.prototype.hasOwnProperty.call(CATEGORY_KEYWORDS, requestedCategory)) {
       return res.status(400).json({ status: 'error', code: 'INVALID_CATEGORY', message: 'Categoria de produtos inválida.' });
     }
-    const body = JSON.stringify({ query: buildProductQuery(requestedCategory) });
+    const state = sanitizeRegion(req.query.state);
+    const city = sanitizeRegion(req.query.city);
+    if ((req.query.state && !state) || (req.query.city && !city)) {
+      return res.status(400).json({ status: 'error', code: 'INVALID_REGION', message: 'Região inválida.' });
+    }
+    const body = JSON.stringify({ query: buildProductQuery(requestedCategory, state, city) });
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const signature = crypto.createHash('sha256')
       .update(appId + timestamp + body + secret, 'utf8')
@@ -59,6 +66,11 @@ module.exports = async function handler(req, res) {
     const apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
 
     if (!response.ok || apiError || !payload.data) {
+      console.error('Shopee GraphQL response:', {
+        httpStatus: response.status,
+        code: apiCode,
+        message: apiError && typeof apiError.message === 'string' ? apiError.message.slice(0, 240) : 'GraphQL error'
+      });
       const accessDenied = apiCode === 10035;
       return res.status(accessDenied ? 503 : 502).json({
         status: 'error',
@@ -84,6 +96,11 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ status: 'error', code: 'SHOPEE_API_ERROR', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
   }
 };
+
+function sanitizeRegion(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
 
 function safeHttpsUrl(value) {
   try {
