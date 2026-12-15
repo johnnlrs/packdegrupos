@@ -320,11 +320,30 @@
         const link = event.target && event.target.closest ? event.target.closest('a[data-shopee-open]') : null;
         if (!link) return;
         event.preventDefault();
+
         const fallbackUrl = link.getAttribute('data-affiliate-url') || link.href;
-        const overlayState = openShopeeOverlay(fallbackUrl);
         const productUrl = link.getAttribute('data-product-url') || '';
         const trackingId = link.getAttribute('data-tracking-id') || '';
-        if (!overlayState || !productUrl || !trackingId) return;
+
+        // Abrir a janela imediatamente dentro do clique do usuário evita que
+        // o navegador bloqueie a janela enquanto aguardamos a API de Sub ID.
+        const popup = window.open(
+            fallbackUrl,
+            'packShopeeOffer',
+            'popup=yes,width=1180,height=820,resizable=yes,scrollbars=yes'
+        );
+
+        if (!popup) {
+            // Bloqueadores de pop-up podem impedir a janela. Nesse caso,
+            // manter uma alternativa visível dentro do próprio Pack.
+            const overlayState = openShopeeOverlay(fallbackUrl);
+            if (overlayState) {
+                overlayState.status.textContent = 'O navegador bloqueou a janela pop-up. Permita pop-ups para este site ou use “Continuar na Shopee”.';
+            }
+            return;
+        }
+
+        if (!productUrl || !trackingId) return;
         fetch('/api/shopee-link', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -336,16 +355,9 @@
             if (!response.ok || payload.status !== 'success' || !payload.affiliateUrl) {
                 throw new Error(payload.code || 'SHOPEE_LINK_GENERATION_FAILED');
             }
-            if (overlayState.overlay.isConnected) {
-                overlayState.frame.src = payload.affiliateUrl;
-                overlayState.fallbackLink.href = payload.affiliateUrl;
-                overlayState.status.textContent = 'Link de afiliado personalizado para esta seleção (' + payload.trackingId + '). Se a Shopee bloquear a visualização nesta janela, clique em “Continuar na Shopee”.';
-            }
+            if (!popup.closed) popup.location.replace(payload.affiliateUrl);
         }).catch(function (error) {
             console.warn('Não foi possível adicionar Sub ID ao link; mantendo link afiliado original.', error.code || error.message);
-            if (overlayState.overlay.isConnected) {
-                overlayState.status.textContent = 'A oferta continua disponível pelo link de afiliado original. Use “Continuar na Shopee” para abrir a loja em uma nova aba.';
-            }
         });
     });
 
