@@ -215,6 +215,7 @@
 
         const track = container.querySelector('[data-tracker-track]');
         if (container.__productSlideTimer) window.clearInterval(container.__productSlideTimer);
+        if (container.__productSlideKick) window.clearTimeout(container.__productSlideKick);
         if (track && track.children.length > 1) {
             const advanceSlide = function () {
                 if (document.visibilityState !== 'visible' || !track.isConnected) return;
