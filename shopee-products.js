@@ -249,15 +249,15 @@
         panel.setAttribute('aria-label', 'Shopee dentro do Pack de Grupos');
         panel.style.cssText = 'width:min(1500px,100%);height:min(94vh,100%);background:#fff;border:4px solid #16a34a;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.45);';
         const bar = document.createElement('div');
-        bar.style.cssText = 'min-height:48px;background:#064e3b;color:#fff;display:flex;align-items:center;gap:8px;padding:7px 12px;font:600 12px system-ui,sans-serif;';
+        bar.style.cssText = 'min-height:44px;background:#064e3b;color:#fff;display:flex;align-items:center;gap:4px;padding:6px 8px;font:600 11px system-ui,sans-serif;overflow-x:auto;';
         const brand = document.createElement('strong');
-        brand.textContent = 'PACK DE GRUPOS';
-        brand.style.cssText = 'letter-spacing:.06em;margin-right:auto;';
+        brand.textContent = 'PACK';
+        brand.style.cssText = 'font-size:11px;letter-spacing:.06em;margin-right:auto;flex:0 0 auto;';
         function navButton(label, targetId) {
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = label;
-            button.style.cssText = 'border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:7px 10px;background:transparent;color:white;cursor:pointer;white-space:nowrap;';
+            button.style.cssText = 'border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 7px;background:transparent;color:white;font-size:10px;cursor:pointer;white-space:nowrap;flex:0 0 auto;';
             button.addEventListener('click', function () {
                 closeShopeeOverlay();
                 const target = document.getElementById(targetId);
@@ -273,14 +273,20 @@
         support.target = '_blank';
         support.rel = 'noopener noreferrer';
         support.textContent = 'Suporte';
-        support.style.cssText = 'color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:7px 10px;';
+        support.style.cssText = 'color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 7px;font-size:10px;white-space:nowrap;flex:0 0 auto;';
         const close = document.createElement('button');
         close.type = 'button';
         close.setAttribute('aria-label', 'Fechar Shopee e voltar ao Pack');
         close.textContent = '×';
-        close.style.cssText = 'width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#065f46;font-size:27px;line-height:1;cursor:pointer;margin-left:4px;';
+        close.style.cssText = 'width:32px;height:32px;flex:0 0 32px;border:0;border-radius:50%;background:#fff;color:#065f46;font-size:25px;line-height:1;cursor:pointer;margin-left:2px;';
         close.addEventListener('click', closeShopeeOverlay);
-        bar.append(brand, home, groups, tutorials, support, close);
+        const fallbackLink = document.createElement('a');
+        fallbackLink.href = parsed.toString();
+        fallbackLink.target = '_blank';
+        fallbackLink.rel = 'sponsored nofollow noopener noreferrer';
+        fallbackLink.textContent = 'Abrir fora ↗';
+        fallbackLink.style.cssText = 'color:#d1fae5;text-decoration:underline;font-size:10px;white-space:nowrap;flex:0 0 auto;padding:4px;';
+        bar.append(brand, home, groups, tutorials, support, fallbackLink, close);
         const frameWrap = document.createElement('div');
         frameWrap.style.cssText = 'position:relative;flex:1;min-height:0;background:#f8fafc;';
         const frame = document.createElement('iframe');
@@ -288,16 +294,7 @@
         frame.src = parsed.toString();
         frame.referrerPolicy = 'no-referrer';
         frame.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
-        const fallback = document.createElement('div');
-        fallback.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:center;pointer-events:none;';
-        const fallbackLink = document.createElement('a');
-        fallbackLink.href = parsed.toString();
-        fallbackLink.target = '_blank';
-        fallbackLink.rel = 'sponsored nofollow noopener noreferrer';
-        fallbackLink.textContent = 'Se a Shopee não carregar aqui, abrir a oferta em nova aba ↗';
-        fallbackLink.style.cssText = 'pointer-events:auto;background:#ea580c;color:white;text-decoration:none;font:700 12px system-ui,sans-serif;padding:10px 14px;border-radius:9px;box-shadow:0 3px 12px rgba(0,0,0,.22);';
-        fallback.appendChild(fallbackLink);
-        frameWrap.append(frame, fallback);
+        frameWrap.append(frame);
         panel.append(bar, frameWrap);
         overlay.appendChild(panel);
         overlay.addEventListener('click', function (event) {
