@@ -829,11 +829,35 @@
             window.renderShopeeProducts('Brasil', '', dashboard);
         }
 
+        const accordionResizeObservers = new WeakMap();
+
         function setAccordionOpenHeight(content) {
             if (!content) return;
             // Não limitar à altura da janela: caixas grandes precisam revelar todos os links.
             content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+            // Recalcula a altura quando imagens, monitores ou conteúdo assíncrono crescem.
+            const inner = content.firstElementChild;
+            if (inner && typeof ResizeObserver !== 'undefined' && !accordionResizeObservers.has(content)) {
+                const observer = new ResizeObserver(() => {
+                    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                        content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+                    }
+                });
+                observer.observe(inner);
+                accordionResizeObservers.set(content, observer);
+            }
         }
+
+        function refreshPackAccordionHeights(element) {
+            let parent = element && element.closest ? element.closest('.accordion-content') : null;
+            while (parent) {
+                if (parent.style.maxHeight && parent.style.maxHeight !== '0px') {
+                    setAccordionOpenHeight(parent);
+                }
+                parent = parent.parentElement ? parent.parentElement.closest('.accordion-content') : null;
+            }
+        }
+        window.refreshPackAccordionHeights = refreshPackAccordionHeights;
 
         function updateTutorialAccordionHeight() {
             const content = document.getElementById('content-tutorial-box');
