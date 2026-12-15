@@ -51,7 +51,7 @@
         const unavailableTitle = category
             ? '🛍️ ' + (categoryNames[category] || 'SELEÇÃO TEMÁTICA')
             : isRegional
-                ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(container.dataset.stateName || 'ESTADO').toUpperCase()
+                ? '🛍️ SELEÇÃO DE PRODUTOS · ' + escapeHtml(container.dataset.stateName || 'ESTADO').toUpperCase()
                 : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         container.innerHTML = '<div class="rounded-xl bg-white/80 border border-amber-200 p-4">' +
             '<h4 class="text-sm font-extrabold text-slate-900">' + unavailableTitle + '</h4>' +
@@ -127,10 +127,10 @@
         const isRegional = container.dataset.monitorType === 'regional' && !category;
         const monitorTitle = category
             ? 'Seleção temática · ' + (categoryNames[category] || 'Marketplace')
-            : isRegional ? 'Monitor regional de marketplaces · ' + escapeHtml(stateName || 'Estado') : 'Monitor nacional de marketplaces · Brasil';
+            : isRegional ? 'Seleção regional de marketplaces · ' + escapeHtml(stateName || 'Estado') : 'Monitor nacional de marketplaces · Brasil';
         const heading = category
             ? '🛍️ ' + (categoryNames[category] || 'PRODUTOS EM DESTAQUE')
-            : isRegional ? '🛍️ MAIS VENDIDOS NOS MARKETPLACES · ' + escapeHtml(stateName || 'ESTADO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
+            : isRegional ? '🛍️ SELEÇÃO DE PRODUTOS · ' + escapeHtml(stateName || 'ESTADO').toUpperCase() : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         const intro = category
             ? (categoryIntros[category] || 'Produtos relacionados ao tema desta caixa de destaque.')
             : isRegional
