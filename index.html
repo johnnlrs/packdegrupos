@@ -859,6 +859,24 @@
         }
         window.refreshPackAccordionHeights = refreshPackAccordionHeights;
 
+        let accordionMutationFrame = 0;
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            const accordionMutationObserver = new MutationObserver(() => {
+                if (accordionMutationFrame) return;
+                accordionMutationFrame = requestAnimationFrame(() => {
+                    accordionMutationFrame = 0;
+                    const opened = Array.from(document.querySelectorAll('.accordion-content'))
+                        .filter((node) => node.style.maxHeight && node.style.maxHeight !== '0px')
+                        .sort((a, b) => {
+                            const depth = (node) => { let count = 0; while (node && node.parentElement) { count += 1; node = node.parentElement; } return count; };
+                            return depth(b) - depth(a);
+                        });
+                    opened.forEach((node) => setAccordionOpenHeight(node));
+                });
+            });
+            accordionMutationObserver.observe(document.body, { childList: true, subtree: true });
+        }
+
         function updateTutorialAccordionHeight() {
             const content = document.getElementById('content-tutorial-box');
             if (!content || !content.style.maxHeight || content.style.maxHeight === '0px') return;
