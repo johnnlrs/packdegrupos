@@ -53,23 +53,22 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ status: 'error', code: 'INVALID_REGION', message: 'Região inválida.' });
     }
     const body = JSON.stringify({ query: buildProductQuery(requestedCategory, state, city) });
-    const timestamp = Math.floor(Date.now() / 1000).toString();
-    const signature = crypto.createHash('sha256')
-      .update(appId + timestamp + body + secret, 'utf8')
-      .digest('hex');
+    let result = await sendSignedRequest(body, appId, secret);
+    let response = result.response;
+    let payload = result.payload;
+    let apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
+    let apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
 
-    const response = await fetch(SHOPEE_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'SHA256 Credential=' + appId + ', Timestamp=' + timestamp + ', Signature=' + signature
-      },
-      body
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    const apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
-    const apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
+    // A Shopee pode responder 10000 temporariamente; repetir uma vez evita
+    // transformar uma falha transitória em indisponibilidade para o visitante.
+    if (apiCode === 10000) {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      result = await sendSignedRequest(body, appId, secret);
+      response = result.response;
+      payload = result.payload;
+      apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
+      apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
+    }
 
     if (!response.ok || apiError || !payload.data) {
       console.error('Shopee GraphQL response:', {
@@ -97,7 +96,8 @@ module.exports = async function handler(req, res) {
       return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, productUrl, sales: Math.max(0, Number(item.sales) || 0) };
     }).filter(Boolean)
       .filter((product) => requestedCategory !== 'employment' ||
-        /(curso online|curso profissionalizante|curso de |apostila|preparat[oó]rio|enem|vestibular|material de estudo|qualifica[cç][aã]o|certifica[cç][aã]o|carreira|profiss[aã]o|t[eé]cnico|idioma|inform[aá]tica|forma[cç][aã]o|concurso.{0,25}(p[uú]blico|policial|militar)|(?:p[uú]blico|policial|militar).{0,25}concurso)/i.test(product.productName))
+        (/(curso online|curso profissionalizante|curso de |apostila|preparat[oó]rio|enem|vestibular|material de estudo|qualifica[cç][aã]o|certifica[cç][aã]o|carreira|profiss[aã]o|t[eé]cnico|idioma|inform[aá]tica|forma[cç][aã]o|concurso.{0,25}(p[uú]blico|policial|militar)|(?:p[uú]blico|policial|militar).{0,25}concurso)/i.test(product.productName) &&
+          !/(tablet|celular|smartphone|garrafa|copo|caneca|bolsa|churrasco|vestido|tiara|coroa|brinquedo|gravador)/i.test(product.productName)))
       .slice(0, 12);
 
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=600');
@@ -107,6 +107,23 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ status: 'error', code: 'SHOPEE_API_ERROR', message: 'As sugestões de produtos estão temporariamente indisponíveis.' });
   }
 };
+
+async function sendSignedRequest(body, appId, secret) {
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const signature = crypto.createHash('sha256')
+    .update(appId + timestamp + body + secret, 'utf8')
+    .digest('hex');
+  const response = await fetch(SHOPEE_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'SHA256 Credential=' + appId + ', Timestamp=' + timestamp + ', Signature=' + signature
+    },
+    body
+  });
+  const payload = await response.json().catch(() => ({}));
+  return { response, payload };
+}
 
 function sanitizeRegion(value) {
   if (typeof value !== 'string') return '';
