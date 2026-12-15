@@ -212,6 +212,28 @@
             '<div class="mt-3 rounded-xl bg-white/75 border border-emerald-100 p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Compare as ofertas, confira as condições e divulgue no Brasil inteiro</p><p class="text-[10px] text-slate-600 mt-0.5">Consulte as regras, a comissão e a disponibilidade diretamente na Shopee.</p></div><span class="text-xl">📈</span></div></div>';
 
         const track = container.querySelector('[data-tracker-track]');
+        if (container.__productSlideTimer) window.clearInterval(container.__productSlideTimer);
+        if (track && track.children.length > 1) {
+            let slidePaused = false;
+            const advanceSlide = function () {
+                if (slidePaused || document.visibilityState !== 'visible') return;
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                if (maxScroll <= 4) return;
+                if (track.scrollLeft >= maxScroll - 8) {
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    const firstCard = track.querySelector('article');
+                    const step = firstCard ? firstCard.getBoundingClientRect().width + 12 : track.clientWidth * 0.8;
+                    track.scrollBy({ left: step, behavior: 'smooth' });
+                }
+            };
+            track.addEventListener('mouseenter', function () { slidePaused = true; });
+            track.addEventListener('mouseleave', function () { slidePaused = false; });
+            track.addEventListener('focusin', function () { slidePaused = true; });
+            track.addEventListener('focusout', function () { slidePaused = false; });
+            container.__productSlideTimer = window.setInterval(advanceSlide, 5000);
+        }
+        if (typeof window.refreshPackAccordionHeights === 'function') window.refreshPackAccordionHeights(container);
         const refreshButton = container.querySelector('[data-tracker-refresh]');
         if (refreshButton) refreshButton.addEventListener('click', function () {
             refreshButton.disabled = true;
@@ -244,6 +266,8 @@
         if (!containers.size) return;
         Array.from(containers).forEach(function (container) {
             if (!container.isConnected) { containers.delete(container); return; }
+            // Não consultar a Shopee para painéis que estão fechados ou fora da tela.
+            if (container.getClientRects().length === 0 || document.visibilityState !== 'visible') return;
             const category = container.dataset.productCategory || '';
             const isRegionalContainer = container.dataset.monitorType === 'regional';
             const stateForQuery = isRegionalContainer ? (container.dataset.stateName || '').replace(/\s*\([A-Z]{2}\)\s*$/, '') : '';
