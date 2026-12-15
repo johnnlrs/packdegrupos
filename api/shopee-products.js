@@ -125,6 +125,7 @@ module.exports = async function handler(req, res) {
       .filter((product) => requestedCategory !== 'employment' ||
         (/(curso online|curso profissionalizante|curso de |apostila|preparat[oó]rio|enem|vestibular|material de estudo|qualifica[cç][aã]o|certifica[cç][aã]o|carreira|profiss[aã]o|t[eé]cnico|idioma|inform[aá]tica|forma[cç][aã]o|concurso.{0,25}(p[uú]blico|policial|militar)|(?:p[uú]blico|policial|militar).{0,25}concurso)/i.test(product.productName) &&
           !/(tablet|celular|smartphone|garrafa|copo|caneca|bolsa|churrasco|vestido|tiara|coroa|brinquedo|gravador)/i.test(product.productName)))
+      .filter((product) => Boolean(requestedCategory || !/(?:lembrancinha|souvenir|im[aã] de geladeira|bandeira|miniatura|artesanato regional|chaveiro|camiseta personalizada|recorda[cç][aã]o)/i.test(product.productName)))
       .sort((a, b) => b.sales - a.sales)
       .slice(0, 12);
 
