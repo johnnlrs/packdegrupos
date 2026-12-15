@@ -285,9 +285,15 @@
         fallbackLink.href = parsed.toString();
         fallbackLink.target = '_blank';
         fallbackLink.rel = 'sponsored nofollow noopener';
-        fallbackLink.textContent = 'Abrir fora ↗';
-        fallbackLink.style.cssText = 'color:#d1fae5;text-decoration:underline;font-size:10px;white-space:nowrap;flex:0 0 auto;padding:4px;';
+        fallbackLink.textContent = 'Continuar na Shopee ↗';
+        fallbackLink.setAttribute('aria-label', 'Abrir a oferta diretamente na Shopee em uma nova aba');
+        fallbackLink.style.cssText = 'color:#064e3b;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;flex:0 0 auto;padding:8px 11px;border-radius:8px;background:#d1fae5;';
         bar.append(brand, home, groups, tutorials, support, fallbackLink, close);
+        const status = document.createElement('div');
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        status.textContent = 'Carregando a oferta. Se a Shopee bloquear a visualização nesta janela, use “Continuar na Shopee”.';
+        status.style.cssText = 'flex:0 0 auto;padding:8px 12px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#065f46;font:500 11px/1.45 system-ui,sans-serif;';
         const frameWrap = document.createElement('div');
         frameWrap.style.cssText = 'position:relative;flex:1;min-height:0;background:#f8fafc;';
         const frame = document.createElement('iframe');
@@ -295,7 +301,7 @@
         frame.src = parsed.toString();
         frame.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
         frameWrap.append(frame);
-        panel.append(bar, frameWrap);
+        panel.append(bar, status, frameWrap);
         overlay.appendChild(panel);
         overlay.addEventListener('click', function (event) {
             if (event.target === overlay) closeShopeeOverlay();
@@ -307,7 +313,7 @@
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
         close.focus();
-        return { overlay: overlay, frame: frame, fallbackLink: fallbackLink };
+        return { overlay: overlay, frame: frame, fallbackLink: fallbackLink, status: status };
     }
 
     document.addEventListener('click', function (event) {
@@ -333,9 +339,13 @@
             if (overlayState.overlay.isConnected) {
                 overlayState.frame.src = payload.affiliateUrl;
                 overlayState.fallbackLink.href = payload.affiliateUrl;
+                overlayState.status.textContent = 'Link de afiliado personalizado para esta seleção (' + payload.trackingId + '). Se a Shopee bloquear a visualização nesta janela, clique em “Continuar na Shopee”.';
             }
         }).catch(function (error) {
             console.warn('Não foi possível adicionar Sub ID ao link; mantendo link afiliado original.', error.code || error.message);
+            if (overlayState.overlay.isConnected) {
+                overlayState.status.textContent = 'A oferta continua disponível pelo link de afiliado original. Use “Continuar na Shopee” para abrir a loja em uma nova aba.';
+            }
         });
     });
 
