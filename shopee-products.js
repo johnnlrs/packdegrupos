@@ -102,7 +102,7 @@
                 ? '<p class="text-[10px] text-slate-500 mt-1">' + salesValue.toLocaleString('pt-BR') + ' vendas informadas pela Shopee</p>' : '';
             if (!image || !name || !price || !link) return '';
             return '<article class="shrink-0 snap-start w-40 sm:w-48 bg-white border border-emerald-100 rounded-xl overflow-hidden shadow-sm">' +
-                '<a href="' + link + '" data-shopee-open data-affiliate-url="' + link + '" data-product-url="' + productUrl + '" data-tracking-id="' + trackingId + '" rel="sponsored nofollow noopener noreferrer" class="block">' +
+                '<a href="' + link + '" data-shopee-open data-affiliate-url="' + link + '" data-product-url="' + productUrl + '" data-tracking-id="' + trackingId + '" rel="sponsored nofollow noopener" class="block">' +
                 '<div class="h-28 sm:h-32 bg-white flex items-center justify-center p-2"><img src="' + image + '" alt="' + name + '" loading="lazy" referrerpolicy="no-referrer" class="max-h-full max-w-full object-contain" /></div>' +
                 '<div class="p-3"><p class="text-xs font-semibold text-slate-800 leading-snug min-h-8">' + name + '</p>' +
                 '<p class="text-base font-extrabold text-emerald-700 mt-2">' + price + '</p>' + sales +
@@ -283,7 +283,7 @@
         const fallbackLink = document.createElement('a');
         fallbackLink.href = parsed.toString();
         fallbackLink.target = '_blank';
-        fallbackLink.rel = 'sponsored nofollow noopener noreferrer';
+        fallbackLink.rel = 'sponsored nofollow noopener';
         fallbackLink.textContent = 'Abrir fora ↗';
         fallbackLink.style.cssText = 'color:#d1fae5;text-decoration:underline;font-size:10px;white-space:nowrap;flex:0 0 auto;padding:4px;';
         bar.append(brand, home, groups, tutorials, support, fallbackLink, close);
@@ -292,7 +292,6 @@
         const frame = document.createElement('iframe');
         frame.title = 'Página da Shopee';
         frame.src = parsed.toString();
-        frame.referrerPolicy = 'no-referrer';
         frame.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
         frameWrap.append(frame);
         panel.append(bar, frameWrap);
