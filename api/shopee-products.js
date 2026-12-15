@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
 const CATEGORY_KEYWORDS = Object.freeze({
   employment: 'curso online',
-  popular: 'mais vendidos',
+  popular: 'mais pedidos',
   adult: 'lingerie sensual moda íntima'
 });
 
