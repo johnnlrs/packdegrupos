@@ -90,10 +90,11 @@ module.exports = async function handler(req, res) {
     const products = nodes.map((item) => {
       const imageUrl = safeHttpsUrl(item && item.imageUrl);
       const affiliateUrl = safeHttpsUrl(item && item.offerLink);
+      const productUrl = safeShopeeProductUrl(item && item.productLink);
       const price = Number(item && (item.priceMin || item.priceMax));
       const productName = sanitizeText(item && item.productName, 140);
       if (!imageUrl || !affiliateUrl || !productName || !Number.isFinite(price) || price < 0) return null;
-      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
+      return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, productUrl, sales: Math.max(0, Number(item.sales) || 0) };
     }).filter(Boolean)
       .filter((product) => requestedCategory !== 'employment' ||
         /(curso online|curso profissionalizante|curso de |apostila|preparat[oó]rio|enem|vestibular|material de estudo|qualifica[cç][aã]o|certifica[cç][aã]o|carreira|profiss[aã]o|t[eé]cnico|idioma|inform[aá]tica|forma[cç][aã]o|concurso.{0,25}(p[uú]blico|policial|militar)|(?:p[uú]blico|policial|militar).{0,25}concurso)/i.test(product.productName))
@@ -110,6 +111,16 @@ module.exports = async function handler(req, res) {
 function sanitizeRegion(value) {
   if (typeof value !== 'string') return '';
   return value.replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
+function safeShopeeProductUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol !== 'https:' || !['shopee.com.br', 'www.shopee.com.br'].includes(url.hostname)) return '';
+    return url.toString();
+  } catch (_) {
+    return '';
+  }
 }
 
 function safeHttpsUrl(value) {
