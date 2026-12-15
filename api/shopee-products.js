@@ -2,7 +2,7 @@ const crypto = require('crypto');
 
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
 const CATEGORY_KEYWORDS = Object.freeze({
-  employment: 'concurso',
+  employment: 'curso',
   popular: 'mais vendidos',
   adult: 'lingerie sensual moda íntima'
 });
@@ -94,7 +94,10 @@ module.exports = async function handler(req, res) {
       const productName = sanitizeText(item && item.productName, 140);
       if (!imageUrl || !affiliateUrl || !productName || !Number.isFinite(price) || price < 0) return null;
       return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
-    }).filter(Boolean);
+    }).filter(Boolean)
+      .filter((product) => requestedCategory !== 'employment' ||
+        /(curso|apostila|preparat[oó]rio|enem|vestibular|material de estudo|profissionalizante|qualifica[cç][aã]o|certifica[cç][aã]o|carreira|profiss[aã]o|t[eé]cnico|idioma|inform[aá]tica|forma[cç][aã]o)/i.test(product.productName))
+      .slice(0, 12);
 
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=600');
     return res.status(200).json({ status: 'success', source: 'shopee', category: requestedCategory, keyword: CATEGORY_KEYWORDS[requestedCategory] || null, updatedAt: new Date().toISOString(), products });
