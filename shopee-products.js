@@ -13,14 +13,13 @@
     }
 
     function pumpFetchQueue() {
-        while (activeFetches < 2 && fetchQueue.length) {
-            const job = fetchQueue.shift();
-            activeFetches += 1;
-            fetch(job.url, job.options).then(job.resolve, job.reject).finally(function () {
-                activeFetches -= 1;
-                pumpFetchQueue();
-            });
-        }
+        if (activeFetches >= 1 || !fetchQueue.length) return;
+        const job = fetchQueue.shift();
+        activeFetches += 1;
+        fetch(job.url, job.options).then(job.resolve, job.reject).finally(function () {
+            activeFetches -= 1;
+            window.setTimeout(pumpFetchQueue, 350);
+        });
     }
     const containers = new Set();
     const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
