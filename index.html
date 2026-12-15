@@ -1055,14 +1055,10 @@
             `;
             innerContainer.appendChild(stateHero);
 
-            // Painel regional somente para blocos que correspondem a um estado brasileiro.
-            if (matchedState) {
-            // Os produtos continuam sendo dados nacionais enquanto a API não oferecer recorte geográfico.
-            const regionalDashboard = document.createElement('section');
-            regionalDashboard.className = "mb-5";
-            regionalDashboard.setAttribute('aria-label', 'Monitor regional de marketplaces: ' + block.name);
-
-            const normalizedRegionName = String(block.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+            // Identifica o estado antes de montar o painel regional.
+            // A declaração precisa anteceder o primeiro uso para evitar ReferenceError
+            // ao abrir uma caixa, inclusive no modo visitante.
+            const normalizedRegionName = String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
             const regionalCapitals = {
                 'acre':'Rio Branco','alagoas':'Maceió','amapa':'Macapá','amazonas':'Manaus','bahia':'Salvador',
                 'ceara':'Fortaleza','distrito federal':'Brasília','espirito santo':'Vitória','goias':'Goiânia',
@@ -1075,6 +1071,13 @@
             };
             const matchedState = Object.keys(regionalCapitals).find(name => normalizedRegionName === name || normalizedRegionName.includes(name));
             const regionalCapital = matchedState ? regionalCapitals[matchedState] : '';
+
+            // Painel regional somente para blocos que correspondem a um estado brasileiro.
+            if (matchedState) {
+            // Os produtos continuam sendo dados nacionais enquanto a API não oferecer recorte geográfico.
+            const regionalDashboard = document.createElement('section');
+            regionalDashboard.className = "mb-5";
+            regionalDashboard.setAttribute('aria-label', 'Monitor regional de marketplaces: ' + block.name);
             const regionalCities = (blockData.cities || [])
                 .map(city => String(city.name || '').trim())
                 .filter((name, index, all) => name && name.toLowerCase() !== regionalCapital.toLowerCase() && all.indexOf(name) === index);

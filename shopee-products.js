@@ -16,7 +16,10 @@
         if (activeFetches >= 1 || !fetchQueue.length) return;
         const job = fetchQueue.shift();
         activeFetches += 1;
-        fetch(job.url, job.options).then(job.resolve, job.reject).finally(function () {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(function () { controller.abort(); }, 25000);
+        fetch(job.url, Object.assign({}, job.options, { signal: controller.signal })).then(job.resolve, job.reject).finally(function () {
+            window.clearTimeout(timeout);
             activeFetches -= 1;
             window.setTimeout(pumpFetchQueue, 350);
         });
@@ -74,7 +77,22 @@
                 : '🛍️ MAIS VENDIDOS NOS MARKETPLACES · BRASIL';
         container.innerHTML = '<div class="rounded-xl bg-white/80 border border-amber-200 p-4">' +
             '<h4 class="text-sm font-extrabold text-slate-900">' + unavailableTitle + '</h4>' +
-            '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p></div>';
+            '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(message) + '</p>' +
+            '<button type="button" data-tracker-retry class="mt-3 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Tentar novamente</button></div>';
+        const retryButton = container.querySelector('[data-tracker-retry]');
+        if (retryButton) retryButton.addEventListener('click', function () {
+            retryButton.disabled = true;
+            retryButton.textContent = 'Consultando...';
+            const state = container.dataset.monitorType === 'regional'
+                ? (container.dataset.stateName || '').replace(/\\s*\\([A-Z]{2}\\)\\s*$/, '') : '';
+            const city = container.dataset.monitorType === 'regional' ? (container.dataset.cityName || '') : '';
+            loadProducts(category, true, state, city).then(function (payload) {
+                if (container.isConnected) renderCards(container, payload);
+            }).catch(function (error) {
+                console.error('Falha ao tentar novamente o rastreador:', error.code || error.message);
+                if (container.isConnected) renderUnavailable(container, 'A consulta ainda não respondeu. Verifique sua conexão e tente novamente.');
+            });
+        });
     }
 
     function renderCards(container, payload) {
