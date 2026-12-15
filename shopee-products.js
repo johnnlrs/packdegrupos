@@ -11,11 +11,17 @@
         });
     }
 
-    function loadProducts(category, forceRefresh) {
-        const key = category || 'general';
+    function loadProducts(category, forceRefresh, stateName, cityName) {
+        const state = stateName || '';
+        const city = cityName || '';
+        const key = [category || 'general', state, city].join('|');
         if (forceRefresh) productsRequests.delete(key);
         if (!productsRequests.has(key)) {
-            const query = category ? '?category=' + encodeURIComponent(category) : '';
+            const params = new URLSearchParams();
+            if (category) params.set('category', category);
+            if (state) params.set('state', state);
+            if (city) params.set('city', city);
+            const query = params.toString() ? '?' + params.toString() : '';
             const request = fetch('/api/shopee-products' + query, {
                 method: 'GET',
                 headers: { Accept: 'application/json' },
@@ -74,7 +80,7 @@
                 ? '<p class="text-[10px] text-slate-500 mt-1">' + salesValue.toLocaleString('pt-BR') + ' vendas informadas pela Shopee</p>' : '';
             if (!image || !name || !price || !link) return '';
             return '<article class="shrink-0 snap-start w-40 sm:w-48 bg-white border border-emerald-100 rounded-xl overflow-hidden shadow-sm">' +
-                '<a href="' + link + '" target="_blank" rel="sponsored nofollow noopener noreferrer" class="block">' +
+                '<a href="' + link + '" data-shopee-open data-affiliate-url="' + link + '" rel="sponsored nofollow noopener noreferrer" class="block">' +
                 '<div class="h-28 sm:h-32 bg-white flex items-center justify-center p-2"><img src="' + image + '" alt="' + name + '" loading="lazy" referrerpolicy="no-referrer" class="max-h-full max-w-full object-contain" /></div>' +
                 '<div class="p-3"><p class="text-xs font-semibold text-slate-800 leading-snug min-h-8">' + name + '</p>' +
                 '<p class="text-base font-extrabold text-emerald-700 mt-2">' + price + '</p>' + sales +
@@ -112,7 +118,7 @@
         const averagePrice = validPrices.length ? validPrices.reduce(function (sum, value) { return sum + value; }, 0) / validPrices.length : null;
         const bestSales = salesRank.length ? salesRank[0] : null;
         const statsMarkup = '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">' +
-            '<div class="rounded-xl bg-white/90 border border-emerald-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Produtos na seleção</p><p class="text-xl font-black text-emerald-800">' + products.length.toLocaleString('pt-BR') + '</p><p class="text-[9px] text-slate-500">Catálogo nacional retornado</p></div>' +
+            '<div class="rounded-xl bg-white/90 border border-emerald-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Produtos na seleção</p><p class="text-xl font-black text-emerald-800">' + products.length.toLocaleString('pt-BR') + '</p><p class="text-[9px] text-slate-500">' + (container.dataset.monitorType === 'regional' ? 'Busca orientada pela região' : 'Seleção nacional retornada') + '</p></div>' +
             '<div class="rounded-xl bg-white/90 border border-blue-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Preço médio da seleção</p><p class="text-xl font-black text-blue-900">' + (averagePrice === null ? '—' : currency.format(averagePrice)) + '</p><p class="text-[9px] text-slate-500">Cálculo sobre os itens válidos</p></div>' +
             '<div class="rounded-xl bg-white/90 border border-amber-100 p-3"><p class="text-[10px] text-slate-500 font-semibold uppercase">Maior volume informado</p><p class="text-sm font-black text-amber-900 truncate">' + (bestSales ? escapeHtml(bestSales.name) : 'Não informado') + '</p><p class="text-[9px] text-slate-500">' + (bestSales ? bestSales.sales.toLocaleString('pt-BR') + ' vendas informadas' : 'A API não retornou contagem') + '</p></div></div>';
         const updatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
@@ -128,12 +134,12 @@
         const intro = category
             ? (categoryIntros[category] || 'Produtos relacionados ao tema desta caixa de destaque.')
             : isRegional
-                ? 'Apanhado de produtos em destaque para consulta no estado de ' + escapeHtml(stateName || 'selecionado') + ', com identificação da capital e dos principais municípios do interior cadastrados. Compare a seleção e os preços para decidir o que divulgar nos grupos.'
+                ? 'Seleção de produtos da Shopee com busca direcionada para ' + escapeHtml(cityName && stateName ? cityName + ' · ' + stateName : stateName || cityName || 'sua região') + '. Compare as ofertas e escolha o que faz sentido divulgar nos grupos.'
                 : 'Apanhado nacional dos produtos em destaque nos marketplaces conectados ao Pack de Grupos. Consulte a seleção, compare preços e escolha o que faz sentido divulgar nos grupos.';
         const dataNote = category
             ? 'Os resultados são produtos retornados pela busca temática da Shopee. Não representam ranking de pesquisas do Google, procura local ou garantia de vendas. Mercado Livre e Amazon ainda serão integrados.'
             : isRegional
-                ? 'Limitação dos dados: a integração ativa da Shopee retorna uma seleção nacional. Ainda não há filtro ou ranking de compras e pesquisas por estado, capital ou município. Assim, os produtos, preços e indicadores exibidos são nacionais e não representam vendas locais nem monitoramento regional em tempo real. Mercado Livre e Amazon ainda não fornecem dados neste painel.'
+                ? 'Seleção orientada por termos do estado/cidade enviados à busca de produtos da Shopee. A plataforma não fornece neste retorno um ranking de compras por localização; portanto, isto não comprova vendas locais nem representa um ranking regional.'
                 : 'Os dados disponíveis nesta versão vêm da integração ativa da Shopee. Mercado Livre e Amazon aparecem como plataformas previstas, mas ainda não fornecem dados neste painel. A Shopee não informa neste retorno um ranking por estado nem o período exato da contagem de vendas. Os indicadores não representam vendas locais nem uma medição exclusiva de hoje.';
         const regionalScope = isRegional
             ? '<p class="text-[10px] text-slate-600 mt-1"><strong>Área desta caixa:</strong> ' + escapeHtml(stateName || 'Estado') +
@@ -176,13 +182,101 @@
         Array.from(containers).forEach(function (container) {
             if (!container.isConnected) { containers.delete(container); return; }
             const category = container.dataset.productCategory || '';
-            loadProducts(category, true).then(function (payload) {
+            loadProducts(category, true, container.dataset.stateName || '', container.dataset.cityName || '').then(function (payload) {
                 if (container.isConnected) renderCards(container, payload);
             }).catch(function (error) {
                 console.error('Falha ao atualizar rastreador de afiliados:', error.code || error.message);
             });
         });
     }
+
+
+    function closeShopeeOverlay() {
+        const overlay = document.getElementById('pack-shopee-overlay');
+        if (!overlay) return;
+        overlay.remove();
+        document.body.style.overflow = '';
+    }
+
+    function openShopeeOverlay(url) {
+        let parsed;
+        try { parsed = new URL(url); } catch (_) { return; }
+        if (parsed.protocol !== 'https:') return;
+        closeShopeeOverlay();
+        const overlay = document.createElement('div');
+        overlay.id = 'pack-shopee-overlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,24px);';
+        const panel = document.createElement('section');
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        panel.setAttribute('aria-label', 'Shopee dentro do Pack de Grupos');
+        panel.style.cssText = 'width:min(1500px,100%);height:min(94vh,100%);background:#fff;border:4px solid #16a34a;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.45);';
+        const bar = document.createElement('div');
+        bar.style.cssText = 'min-height:48px;background:#064e3b;color:#fff;display:flex;align-items:center;gap:8px;padding:7px 12px;font:600 12px system-ui,sans-serif;';
+        const brand = document.createElement('strong');
+        brand.textContent = 'PACK DE GRUPOS';
+        brand.style.cssText = 'letter-spacing:.06em;margin-right:auto;';
+        const nav = document.createElement('button');
+        nav.type = 'button';
+        nav.textContent = 'Tutoriais';
+        nav.style.cssText = 'border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:7px 10px;background:transparent;color:white;cursor:pointer;';
+        nav.addEventListener('click', function () {
+            closeShopeeOverlay();
+            const tutorial = document.getElementById('content-tutorial-box');
+            if (tutorial) tutorial.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        const support = document.createElement('a');
+        support.href = 'https://wa.me/5567981242187';
+        support.target = '_blank';
+        support.rel = 'noopener noreferrer';
+        support.textContent = 'Suporte';
+        support.style.cssText = 'color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:7px 10px;';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Fechar Shopee e voltar ao Pack');
+        close.textContent = '×';
+        close.style.cssText = 'width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#065f46;font-size:27px;line-height:1;cursor:pointer;margin-left:4px;';
+        close.addEventListener('click', closeShopeeOverlay);
+        bar.append(brand, nav, support, close);
+        const frameWrap = document.createElement('div');
+        frameWrap.style.cssText = 'position:relative;flex:1;min-height:0;background:#f8fafc;';
+        const frame = document.createElement('iframe');
+        frame.title = 'Página da Shopee';
+        frame.src = parsed.toString();
+        frame.referrerPolicy = 'no-referrer';
+        frame.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
+        const fallback = document.createElement('div');
+        fallback.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:center;pointer-events:none;';
+        const fallbackLink = document.createElement('a');
+        fallbackLink.href = parsed.toString();
+        fallbackLink.target = '_blank';
+        fallbackLink.rel = 'sponsored nofollow noopener noreferrer';
+        fallbackLink.textContent = 'Se a Shopee não carregar aqui, abrir a oferta em nova aba ↗';
+        fallbackLink.style.cssText = 'pointer-events:auto;background:#ea580c;color:white;text-decoration:none;font:700 12px system-ui,sans-serif;padding:10px 14px;border-radius:9px;box-shadow:0 3px 12px rgba(0,0,0,.22);';
+        fallback.appendChild(fallbackLink);
+        frameWrap.append(frame, fallback);
+        panel.append(bar, frameWrap);
+        overlay.appendChild(panel);
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay) closeShopeeOverlay();
+        });
+        document.addEventListener('keydown', function onEscape(event) {
+            if (event.key === 'Escape') {
+                closeShopeeOverlay();
+                document.removeEventListener('keydown', onEscape);
+            }
+        });
+        document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
+        close.focus();
+    }
+
+    document.addEventListener('click', function (event) {
+        const link = event.target && event.target.closest ? event.target.closest('a[data-shopee-open]') : null;
+        if (!link) return;
+        event.preventDefault();
+        openShopeeOverlay(link.getAttribute('data-affiliate-url') || link.href);
+    });
 
     window.renderShopeeProducts = function (stateName, cityName, container, category) {
         if (!container) return;
@@ -195,7 +289,7 @@
         if (container.dataset.trackerLoaded === '1') return;
         container.dataset.trackerLoaded = '1';
         container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Consultando oportunidades de produtos...</div>';
-        loadProducts(category || '', false).then(function (payload) { renderCards(container, payload); })
+        loadProducts(category || '', false, stateName || '', cityName || '').then(function (payload) { renderCards(container, payload); })
             .catch(function (error) {
                 console.error('Falha ao carregar rastreador de afiliados:', error.code || error.message);
                 renderUnavailable(container, 'Não foi possível carregar os produtos agora. Você pode tentar novamente.');
