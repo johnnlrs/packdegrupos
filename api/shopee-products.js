@@ -61,10 +61,10 @@ module.exports = async function handler(req, res) {
     let apiError = Array.isArray(payload.errors) ? payload.errors[0] : null;
     let apiCode = apiError && apiError.extensions ? Number(apiError.extensions.code) : null;
 
-    // A Shopee pode responder 10000 temporariamente; repetir uma vez evita
-    // transformar uma falha transitória em indisponibilidade para o visitante.
-    if (apiCode === 10000) {
-      await new Promise((resolve) => setTimeout(resolve, 700));
+    // A Shopee pode responder 10000 temporariamente. Fazer até três novas
+    // tentativas com espera progressiva antes de informar indisponibilidade.
+    for (let attempt = 0; apiCode === 10000 && attempt < 3; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
       result = await sendSignedRequest(body, appId, secret);
       response = result.response;
       payload = result.payload;
