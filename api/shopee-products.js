@@ -11,10 +11,12 @@ function buildProductQuery(category, state, city) {
   const baseKeyword = CATEGORY_KEYWORDS[category] || '';
   const regionalTerm = city || state;
   const keyword = [baseKeyword, regionalTerm].filter(Boolean).join(' ');
-  const keywordArgument = keyword ? 'keyword: ' + JSON.stringify(keyword) + ', ' : '';
+  const offerArguments = keyword
+    ? 'keyword: ' + JSON.stringify(keyword) + ', sortType: 2, page: 1, limit: 12'
+    : 'listType: 0, sortType: 2, page: 1, limit: 12';
   return [
     '{',
-    '  productOfferV2(' + keywordArgument + 'listType: 0, sortType: 2, page: 1, limit: 12) {',
+    '  productOfferV2(' + offerArguments + ') {',
     '    nodes { itemId productName priceMin priceMax imageUrl offerLink productLink sales ratingStar }',
     '  }',
     '}'
