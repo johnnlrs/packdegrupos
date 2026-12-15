@@ -1058,7 +1058,7 @@
             // Identifica o estado antes de montar o painel regional.
             // A declaração precisa anteceder o primeiro uso para evitar ReferenceError
             // ao abrir uma caixa, inclusive no modo visitante.
-            const normalizedRegionName = String(block.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+            const normalizedRegionName = String(block.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
             const regionalCapitals = {
                 'acre':'Rio Branco','alagoas':'Maceió','amapa':'Macapá','amazonas':'Manaus','bahia':'Salvador',
                 'ceara':'Fortaleza','distrito federal':'Brasília','espirito santo':'Vitória','goias':'Goiânia',
