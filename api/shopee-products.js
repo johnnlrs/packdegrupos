@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
 const CATEGORY_KEYWORDS = Object.freeze({
   employment: 'curso online',
-  popular: 'mais pedidos',
+  popular: '',
   adult: 'lingerie sensual moda íntima'
 });
 
@@ -11,11 +11,13 @@ function buildProductQuery(category, state, city) {
   const baseKeyword = CATEGORY_KEYWORDS[category] || '';
   const regionalTerm = city || state;
   const keyword = category ? baseKeyword : regionalTerm;
-  const offerArguments = category
-    ? 'keyword: ' + JSON.stringify(keyword) + ', sortType: 1, page: 1, limit: 30'
-    : keyword
-      ? 'keyword: ' + JSON.stringify(keyword) + ', listType: 0, sortType: 2, page: 1, limit: 12'
-      : 'listType: 0, sortType: 2, page: 1, limit: 12';
+  const offerArguments = category === 'popular'
+    ? 'listType: 0, sortType: 2, page: 1, limit: 30'
+    : category
+      ? 'keyword: ' + JSON.stringify(keyword) + ', sortType: 1, page: 1, limit: 30'
+      : keyword
+        ? 'keyword: ' + JSON.stringify(keyword) + ', listType: 0, sortType: 2, page: 1, limit: 12'
+        : 'listType: 0, sortType: 2, page: 1, limit: 12';
   return [
     '{',
     '  productOfferV2(' + offerArguments + ') {',
