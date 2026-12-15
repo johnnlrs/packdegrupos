@@ -25,6 +25,13 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ status: 'error', code: 'SHOPEE_NOT_CONFIGURED' });
   }
 
+  const requestOrigin = req.headers.origin || req.headers.referer || '';
+  let originHost = '';
+  try { originHost = new URL(requestOrigin).host; } catch (_) {}
+  if (!originHost || originHost !== req.headers.host) {
+    return res.status(403).json({ status: 'error', code: 'ORIGIN_NOT_ALLOWED' });
+  }
+
   const productUrl = safeShopeeProductUrl(req.body && req.body.productUrl);
   const subId = String(req.body && req.body.subId || '');
   if (!productUrl || !ALLOWED_SUB_IDS.has(subId)) {
@@ -69,7 +76,7 @@ module.exports = async function handler(req, res) {
 function safeShopeeProductUrl(value) {
   try {
     const url = new URL(String(value || ''));
-    if (url.protocol !== 'https:' || !['shopee.com.br', 'www.shopee.com.br'].includes(url.hostname)) return '';
+    if (url.protocol !== 'https:' || !['shopee.com.br', 'www.shopee.com.br'].includes(url.hostname) || !url.pathname.includes('/product/')) return '';
     return url.toString();
   } catch (_) {
     return '';
