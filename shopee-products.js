@@ -252,7 +252,7 @@
         bar.style.cssText = 'min-height:44px;background:#064e3b;color:#fff;display:flex;align-items:center;gap:4px;padding:6px 8px;font:600 11px system-ui,sans-serif;overflow-x:auto;';
         const brand = document.createElement('strong');
         brand.textContent = 'PACK';
-        brand.style.cssText = 'font-size:11px;letter-spacing:.06em;margin-right:auto;flex:0 0 auto;';
+        brand.style.cssText = 'font-size:11px;letter-spacing:.06em;flex:1 1 auto;min-width:30px;white-space:nowrap;';
         function navButton(label, targetId) {
             const button = document.createElement('button');
             button.type = 'button';
