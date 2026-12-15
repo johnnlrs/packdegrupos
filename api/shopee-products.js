@@ -12,8 +12,8 @@ function buildProductQuery(category) {
   const keywordArgument = keyword ? 'keyword: ' + JSON.stringify(keyword) + ', ' : '';
   return [
     '{',
-    '  productOfferV2(' + keywordArgument + 'listType: 2, sortType: 2, page: 1, limit: 12) {',
-    '    nodes { itemId productName price imageUrl offerLink productLink sales ratingStar }',
+    '  productOfferV2(' + keywordArgument + 'listType: 0, sortType: 2, page: 1, limit: 12) {',
+    '    nodes { itemId productName priceMin priceMax imageUrl offerLink productLink sales ratingStar }',
     '  }',
     '}'
   ].join('\n');
@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
     const products = nodes.map((item) => {
       const imageUrl = safeHttpsUrl(item && item.imageUrl);
       const affiliateUrl = safeHttpsUrl(item && item.offerLink);
-      const price = Number(item && item.price);
+      const price = Number(item && (item.priceMin || item.priceMax));
       const productName = sanitizeText(item && item.productName, 140);
       if (!imageUrl || !affiliateUrl || !productName || !Number.isFinite(price) || price < 0) return null;
       return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
