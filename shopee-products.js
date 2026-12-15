@@ -325,23 +325,11 @@
         const productUrl = link.getAttribute('data-product-url') || '';
         const trackingId = link.getAttribute('data-tracking-id') || '';
 
-        // Abrir a janela imediatamente dentro do clique do usuário evita que
-        // o navegador bloqueie a janela enquanto aguardamos a API de Sub ID.
-        const popup = window.open(
-            fallbackUrl,
-            'packShopeeOffer',
-            'popup=yes,width=1180,height=820,resizable=yes,scrollbars=yes'
-        );
-
-        if (!popup) {
-            // Bloqueadores de pop-up podem impedir a janela. Nesse caso,
-            // manter uma alternativa visível dentro do próprio Pack.
-            const overlayState = openShopeeOverlay(fallbackUrl);
-            if (overlayState) {
-                overlayState.status.textContent = 'O navegador bloqueou a janela pop-up. Permita pop-ups para este site ou use “Continuar na Shopee”.';
-            }
-            return;
-        }
+        // A oferta abre em uma sobreposição dentro da própria página Pack.
+        // Não cria nova guia nem janela do navegador.
+        const overlayState = openShopeeOverlay(fallbackUrl);
+        if (!overlayState) return;
+        overlayState.status.textContent = 'Abrindo oferta da Shopee...';
 
         if (!productUrl || !trackingId) return;
         fetch('/api/shopee-link', {
@@ -355,9 +343,17 @@
             if (!response.ok || payload.status !== 'success' || !payload.affiliateUrl) {
                 throw new Error(payload.code || 'SHOPEE_LINK_GENERATION_FAILED');
             }
-            if (!popup.closed) popup.location.replace(payload.affiliateUrl);
+            const frame = overlayState.frame;
+            if (frame && frame.isConnected) frame.src = payload.affiliateUrl;
+            if (overlayState.fallbackLink) overlayState.fallbackLink.href = payload.affiliateUrl;
+            if (overlayState.status && overlayState.status.isConnected) {
+                overlayState.status.textContent = 'Oferta da Shopee carregada.';
+            }
         }).catch(function (error) {
             console.warn('Não foi possível adicionar Sub ID ao link; mantendo link afiliado original.', error.code || error.message);
+            if (overlayState.status && overlayState.status.isConnected) {
+                overlayState.status.textContent = 'Exibindo o link de afiliado original da oferta.';
+            }
         });
     });
 
