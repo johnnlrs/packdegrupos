@@ -79,7 +79,9 @@
     }
 
     function renderCards(container, payload) {
-        const products = Array.isArray(payload.products) ? payload.products : [];
+        const products = Array.isArray(payload.products)
+            ? payload.products.slice().sort(function (a, b) { return (Number(b.sales) || 0) - (Number(a.sales) || 0); }).slice(0, 12)
+            : [];
         const cityName = container.dataset.cityName || 'sua região';
         const stateName = container.dataset.stateName || '';
         const category = payload.category || container.dataset.productCategory || '';
