@@ -89,18 +89,20 @@
             popular: 'Seleção de produtos em destaque relacionados à procura geral dentro do marketplace. A relevância é baseada na consulta de produtos da Shopee, não em dados de buscas do Google.',
             adult: 'Seleção de moda íntima, lingerie e produtos de sensualidade permitidos pelas regras do marketplace.'
         };
+        const trackingId = getTrackingId(container);
         const cards = products.map(function (product) {
             const image = escapeHtml(product.imageUrl);
             const name = escapeHtml(product.productName);
             const priceValue = Number(product.price);
             const price = Number.isFinite(priceValue) && priceValue >= 0 ? currency.format(priceValue) : '';
             const link = escapeHtml(product.affiliateUrl);
+            const productUrl = escapeHtml(product.productUrl || '');
             const salesValue = Number(product.sales);
             const sales = Number.isFinite(salesValue) && salesValue > 0
                 ? '<p class="text-[10px] text-slate-500 mt-1">' + salesValue.toLocaleString('pt-BR') + ' vendas informadas pela Shopee</p>' : '';
             if (!image || !name || !price || !link) return '';
             return '<article class="shrink-0 snap-start w-40 sm:w-48 bg-white border border-emerald-100 rounded-xl overflow-hidden shadow-sm">' +
-                '<a href="' + link + '" data-shopee-open data-affiliate-url="' + link + '" rel="sponsored nofollow noopener noreferrer" class="block">' +
+                '<a href="' + link + '" data-shopee-open data-affiliate-url="' + link + '" data-product-url="' + productUrl + '" data-tracking-id="' + trackingId + '" rel="sponsored nofollow noopener noreferrer" class="block">' +
                 '<div class="h-28 sm:h-32 bg-white flex items-center justify-center p-2"><img src="' + image + '" alt="' + name + '" loading="lazy" referrerpolicy="no-referrer" class="max-h-full max-w-full object-contain" /></div>' +
                 '<div class="p-3"><p class="text-xs font-semibold text-slate-800 leading-snug min-h-8">' + name + '</p>' +
                 '<p class="text-base font-extrabold text-emerald-700 mt-2">' + price + '</p>' + sales +
@@ -214,6 +216,17 @@
     }
 
 
+    function getTrackingId(container) {
+        const category = container.dataset.productCategory || '';
+        const categoryIds = { employment: 'PACK_EMPREGO', popular: 'PACK_MAIS_PEDIDOS', adult: 'PACK_MAIS18' };
+        if (categoryIds[category]) return categoryIds[category];
+        if (container.dataset.monitorType === 'regional') {
+            const match = (container.dataset.stateName || '').match(/\(([A-Z]{2})\)/);
+            if (match) return 'PACK_' + match[1];
+        }
+        return 'PACK_BRASIL';
+    }
+
     function closeShopeeOverlay() {
         const overlay = document.getElementById('pack-shopee-overlay');
         if (!overlay) return;
@@ -297,13 +310,36 @@
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
         close.focus();
+        return { overlay: overlay, frame: frame, fallbackLink: fallbackLink };
     }
 
     document.addEventListener('click', function (event) {
         const link = event.target && event.target.closest ? event.target.closest('a[data-shopee-open]') : null;
         if (!link) return;
         event.preventDefault();
-        openShopeeOverlay(link.getAttribute('data-affiliate-url') || link.href);
+        const fallbackUrl = link.getAttribute('data-affiliate-url') || link.href;
+        const overlayState = openShopeeOverlay(fallbackUrl);
+        const productUrl = link.getAttribute('data-product-url') || '';
+        const trackingId = link.getAttribute('data-tracking-id') || '';
+        if (!overlayState || !productUrl || !trackingId) return;
+        queuedFetch('/api/shopee-link', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            cache: 'no-store',
+            body: JSON.stringify({ productUrl: productUrl, subId: trackingId })
+        }).then(async function (response) {
+            const payload = await response.json().catch(function () { return {}; });
+            if (!response.ok || payload.status !== 'success' || !payload.affiliateUrl) {
+                throw new Error(payload.code || 'SHOPEE_LINK_GENERATION_FAILED');
+            }
+            if (overlayState.overlay.isConnected) {
+                overlayState.frame.src = payload.affiliateUrl;
+                overlayState.fallbackLink.href = payload.affiliateUrl;
+            }
+        }).catch(function (error) {
+            console.warn('Não foi possível adicionar Sub ID ao link; mantendo link afiliado original.', error.code || error.message);
+        });
     });
 
     window.renderShopeeProducts = function (stateName, cityName, container, category) {
