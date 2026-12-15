@@ -311,7 +311,7 @@
         container.dataset.stateName = stateName || '';
         container.dataset.cityName = cityName || '';
         container.dataset.productCategory = category || '';
-        container.dataset.monitorType = container.dataset.monitorType || (stateName ? 'regional' : 'national');
+        container.dataset.monitorType = container.dataset.monitorType || (stateName && stateName !== 'Brasil' ? 'regional' : 'national');
         containers.add(container);
         if (!refreshTimer) refreshTimer = window.setInterval(refreshAll, 60 * 60 * 1000);
         if (container.dataset.trackerLoaded === '1') return;
