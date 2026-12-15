@@ -12,7 +12,7 @@ function buildProductQuery(category, state, city) {
   const regionalTerm = city || state;
   const keyword = category ? baseKeyword : regionalTerm;
   const offerArguments = category
-    ? 'keyword: ' + JSON.stringify(keyword) + ', sortType: 2, page: 1, limit: 12'
+    ? 'keyword: ' + JSON.stringify(keyword) + ', sortType: 1, page: 1, limit: 30'
     : keyword
       ? 'keyword: ' + JSON.stringify(keyword) + ', listType: 0, sortType: 2, page: 1, limit: 12'
       : 'listType: 0, sortType: 2, page: 1, limit: 12';
