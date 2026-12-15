@@ -322,7 +322,7 @@
         const productUrl = link.getAttribute('data-product-url') || '';
         const trackingId = link.getAttribute('data-tracking-id') || '';
         if (!overlayState || !productUrl || !trackingId) return;
-        queuedFetch('/api/shopee-link', {
+        fetch('/api/shopee-link', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             credentials: 'same-origin',
