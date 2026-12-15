@@ -2,7 +2,7 @@ const crypto = require('crypto');
 
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
 const CATEGORY_KEYWORDS = Object.freeze({
-  employment: 'curso profissionalizante',
+  employment: 'concurso',
   popular: 'mais vendidos',
   adult: 'lingerie sensual moda íntima'
 });
