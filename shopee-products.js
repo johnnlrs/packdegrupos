@@ -182,7 +182,10 @@
         Array.from(containers).forEach(function (container) {
             if (!container.isConnected) { containers.delete(container); return; }
             const category = container.dataset.productCategory || '';
-            loadProducts(category, true, container.dataset.stateName || '', container.dataset.cityName || '').then(function (payload) {
+            const isRegionalContainer = container.dataset.monitorType === 'regional';
+            const stateForQuery = isRegionalContainer ? (container.dataset.stateName || '').replace(/\s*\([A-Z]{2}\)\s*$/, '') : '';
+            const cityForQuery = isRegionalContainer ? (container.dataset.cityName || '') : '';
+            loadProducts(category, true, stateForQuery, cityForQuery).then(function (payload) {
                 if (container.isConnected) renderCards(container, payload);
             }).catch(function (error) {
                 console.error('Falha ao atualizar rastreador de afiliados:', error.code || error.message);
@@ -294,7 +297,10 @@
         if (container.dataset.trackerLoaded === '1') return;
         container.dataset.trackerLoaded = '1';
         container.innerHTML = '<div class="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">🔄 Consultando oportunidades de produtos...</div>';
-        loadProducts(category || '', false, stateName || '', cityName || '').then(function (payload) { renderCards(container, payload); })
+        const isRegionalContainer = container.dataset.monitorType === 'regional';
+        const stateForQuery = isRegionalContainer ? (stateName || '').replace(/\s*\([A-Z]{2}\)\s*$/, '') : '';
+        const cityForQuery = isRegionalContainer ? (cityName || '') : '';
+        loadProducts(category || '', false, stateForQuery, cityForQuery).then(function (payload) { renderCards(container, payload); })
             .catch(function (error) {
                 console.error('Falha ao carregar rastreador de afiliados:', error.code || error.message);
                 renderUnavailable(container, 'Não foi possível carregar os produtos agora. Você pode tentar novamente.');
