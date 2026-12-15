@@ -13,15 +13,15 @@
     }
 
     function pumpFetchQueue() {
-        if (activeFetches >= 1 || !fetchQueue.length) return;
+        if (activeFetches >= 3 || !fetchQueue.length) return;
         const job = fetchQueue.shift();
         activeFetches += 1;
         const controller = new AbortController();
-        const timeout = window.setTimeout(function () { controller.abort(); }, 25000);
+        const timeout = window.setTimeout(function () { controller.abort(); }, 12000);
         fetch(job.url, Object.assign({}, job.options, { signal: controller.signal })).then(job.resolve, job.reject).finally(function () {
             window.clearTimeout(timeout);
             activeFetches -= 1;
-            window.setTimeout(pumpFetchQueue, 350);
+            pumpFetchQueue();
         });
     }
     const containers = new Set();
@@ -43,6 +43,7 @@
             if (category) params.set('category', category);
             if (state) params.set('state', state);
             if (city) params.set('city', city);
+            if (forceRefresh) params.set('_refresh', String(Date.now()));
             const query = params.toString() ? '?' + params.toString() : '';
             const request = queuedFetch('/api/shopee-products' + query, {
                 method: 'GET',
@@ -195,7 +196,7 @@
             '<p class="text-xs sm:text-sm text-slate-700 mt-1">' + intro + '</p>' +
             regionalScope +
             '<p class="text-[10px] text-slate-600 mt-1">' + dataNote + '</p></div>' +
-            '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
+            '<div class="flex gap-1.5 shrink-0"><button type="button" data-tracker-refresh class="rounded-full border border-emerald-300 bg-white px-3 h-9 text-[11px] font-bold text-emerald-800">↻ Atualizar</button><button type="button" data-tracker-prev aria-label="Produtos anteriores" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">‹</button>' +
             '<button type="button" data-tracker-next aria-label="Próximos produtos" class="w-9 h-9 rounded-full border border-emerald-200 bg-white text-emerald-900 text-xl">›</button></div></div>' +
             '<div class="flex flex-wrap gap-1.5 mb-3"><span class="rounded-full bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1">Shopee · dados ativos</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Mercado Livre · integração futura</span><span class="rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1">Amazon · integração futura</span></div>' +
             statsMarkup +
@@ -205,11 +206,31 @@
             '<section class="rounded-xl bg-white/85 border border-blue-100 p-3"><h5 class="text-xs font-extrabold text-slate-800 mb-3">💰 Panorama de preços da ' + (isRegional ? 'seleção regional' : 'seleção nacional') + '</h5><div class="space-y-3">' + priceChart + '</div><p class="text-[9px] text-slate-500 mt-2">Distribuição dos produtos desta seleção.</p></section></div>' +
             '<section class="mt-3 rounded-xl border border-amber-100 bg-amber-50/90 p-3"><h5 class="text-xs font-extrabold text-amber-950 mb-2">💡 Dicas rápidas para divulgar melhor</h5><div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px] text-amber-950"><div class="rounded-lg bg-white/80 p-2"><strong>1. Escolha pelo público</strong><p class="mt-1">Relacione o produto ao tema do grupo antes de publicar.</p></div><div class="rounded-lg bg-white/80 p-2"><strong>2. Mostre o benefício</strong><p class="mt-1">Use uma foto clara, preço atualizado e uma descrição curta.</p></div><div class="rounded-lg bg-white/80 p-2"><strong>3. Confira o link</strong><p class="mt-1">Verifique estoque, frete, comissão e regras do programa antes de divulgar.</p></div></div></section>' +
             '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-t border-emerald-200/70 pt-2">' +
-            '<p class="text-[10px] text-slate-500">' + escapeHtml(updateLabel) + ' · rastreamento atualizado a cada hora</p>' +
+            '<p class="text-[10px] text-slate-500">' + escapeHtml(updateLabel) + ' · atualização manual disponível</p>' +
             '<p class="text-[10px] text-slate-500">Links de afiliado. Compras qualificadas podem gerar comissão.</p></div>' +
             '<div class="mt-3 rounded-xl bg-white/75 border border-emerald-100 p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Compare as ofertas, confira as condições e divulgue no Brasil inteiro</p><p class="text-[10px] text-slate-600 mt-0.5">Consulte as regras, a comissão e a disponibilidade diretamente na Shopee.</p></div><span class="text-xl">📈</span></div></div>';
 
         const track = container.querySelector('[data-tracker-track]');
+        const refreshButton = container.querySelector('[data-tracker-refresh]');
+        if (refreshButton) refreshButton.addEventListener('click', function () {
+            refreshButton.disabled = true;
+            refreshButton.textContent = 'Atualizando...';
+            const categoryForRefresh = container.dataset.productCategory || '';
+            const regional = container.dataset.monitorType === 'regional';
+            const state = regional ? (container.dataset.stateName || '').replace(/\\s*\\([A-Z]{2}\\)\\s*$/, '') : '';
+            const city = regional ? (container.dataset.cityName || '') : '';
+            loadProducts(categoryForRefresh, true, state, city).then(function (freshPayload) {
+                if (container.isConnected) renderCards(container, freshPayload);
+            }).catch(function (error) {
+                console.error('Falha ao atualizar produtos:', error.code || error.message);
+                if (container.isConnected) {
+                    refreshButton.disabled = false;
+                    refreshButton.textContent = '↻ Tentar novamente';
+                    const notice = container.querySelector('[data-tracker-update-status]');
+                    if (notice) notice.textContent = 'Não foi possível atualizar agora. Os produtos anteriores foram mantidos.';
+                }
+            });
+        });
         container.querySelector('[data-tracker-prev]').addEventListener('click', function () {
             track.scrollBy({ left: -track.clientWidth * 0.8, behavior: 'smooth' });
         });
@@ -254,101 +275,79 @@
         document.body.style.overflow = '';
     }
 
-    function openShopeeOverlay(url) {
-        let parsed;
-        try { parsed = new URL(url); } catch (_) { return; }
-        if (parsed.protocol !== 'https:') return;
+    function openShopeeOverlay(product) {
         closeShopeeOverlay();
         const overlay = document.createElement('div');
         overlay.id = 'pack-shopee-overlay';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,24px);';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:16px;';
         const panel = document.createElement('section');
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
-        panel.setAttribute('aria-label', 'Shopee dentro do Pack de Grupos');
-        panel.style.cssText = 'width:min(1500px,100%);height:min(94vh,100%);background:#fff;border:4px solid #16a34a;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.45);';
-        const bar = document.createElement('div');
-        bar.style.cssText = 'min-height:44px;background:#064e3b;color:#fff;display:flex;align-items:center;gap:4px;padding:6px 8px;font:600 11px system-ui,sans-serif;overflow-x:auto;';
+        panel.setAttribute('aria-label', 'Detalhes da oferta');
+        panel.style.cssText = 'width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border:3px solid #16a34a;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.45);padding:20px;font-family:system-ui,sans-serif;';
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;';
         const brand = document.createElement('strong');
-        brand.textContent = 'PACK';
-        brand.style.cssText = 'font-size:11px;letter-spacing:.06em;flex:1 1 auto;min-width:30px;white-space:nowrap;';
-        function navButton(label, targetId) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = label;
-            button.style.cssText = 'border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 7px;background:transparent;color:white;font-size:10px;cursor:pointer;white-space:nowrap;flex:0 0 auto;';
-            button.addEventListener('click', function () {
-                closeShopeeOverlay();
-                const target = document.getElementById(targetId);
-                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-            return button;
-        }
-        const home = navButton('Início', 'main-content-area');
-        const groups = navButton('Grupos', 'dynamic-blocks-container');
-        const tutorials = navButton('Tutoriais', 'content-tutorial-box');
-        const support = document.createElement('a');
-        support.href = 'https://wa.me/5567981242187';
-        support.target = '_blank';
-        support.rel = 'noopener noreferrer';
-        support.textContent = 'Suporte';
-        support.style.cssText = 'color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 7px;font-size:10px;white-space:nowrap;flex:0 0 auto;';
+        brand.textContent = 'PACK DE GRUPOS · OFERTA SHOPEE';
+        brand.style.cssText = 'font-size:12px;color:#065f46;letter-spacing:.04em;';
         const close = document.createElement('button');
-        close.type = 'button';
-        close.setAttribute('aria-label', 'Fechar Shopee e voltar ao Pack');
-        close.textContent = '×';
-        close.style.cssText = 'width:32px;height:32px;flex:0 0 32px;border:0;border-radius:50%;background:#fff;color:#065f46;font-size:25px;line-height:1;cursor:pointer;margin-left:2px;';
+        close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Fechar');
+        close.style.cssText = 'width:34px;height:34px;border:0;border-radius:50%;background:#ecfdf5;color:#065f46;font-size:26px;cursor:pointer;';
         close.addEventListener('click', closeShopeeOverlay);
-        const fallbackLink = document.createElement('a');
-        fallbackLink.href = parsed.toString();
-        fallbackLink.target = '_blank';
-        fallbackLink.rel = 'sponsored nofollow noopener';
-        fallbackLink.textContent = 'Continuar na Shopee ↗';
-        fallbackLink.setAttribute('aria-label', 'Abrir a oferta diretamente na Shopee em uma nova aba');
-        fallbackLink.style.cssText = 'color:#064e3b;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;flex:0 0 auto;padding:8px 11px;border-radius:8px;background:#d1fae5;';
-        bar.append(brand, home, groups, tutorials, support, fallbackLink, close);
-        const status = document.createElement('div');
-        status.setAttribute('role', 'status');
-        status.setAttribute('aria-live', 'polite');
-        status.textContent = 'Carregando a oferta. Se a Shopee bloquear a visualização nesta janela, use “Continuar na Shopee”.';
-        status.style.cssText = 'flex:0 0 auto;padding:8px 12px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#065f46;font:500 11px/1.45 system-ui,sans-serif;';
-        const frameWrap = document.createElement('div');
-        frameWrap.style.cssText = 'position:relative;flex:1;min-height:0;background:#f8fafc;';
-        const frame = document.createElement('iframe');
-        frame.title = 'Página da Shopee';
-        frame.src = parsed.toString();
-        frame.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
-        frameWrap.append(frame);
-        panel.append(bar, status, frameWrap);
+        top.append(brand, close);
+        const image = document.createElement('img');
+        image.src = product.image || '';
+        image.alt = product.name || 'Produto Shopee';
+        image.loading = 'lazy';
+        image.style.cssText = 'display:block;width:100%;height:230px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:14px;';
+        const title = document.createElement('h3');
+        title.textContent = product.name || 'Oferta selecionada';
+        title.style.cssText = 'font-size:18px;line-height:1.35;font-weight:800;color:#0f172a;';
+        const price = document.createElement('p');
+        price.textContent = product.price || '';
+        price.style.cssText = 'font-size:24px;font-weight:900;color:#047857;margin:10px 0;';
+        const sales = document.createElement('p');
+        sales.textContent = product.sales || '';
+        sales.style.cssText = 'font-size:12px;color:#64748b;margin-bottom:14px;';
+        const note = document.createElement('p');
+        note.textContent = 'Confira preço, estoque, frete e condições diretamente na Shopee. As informações podem mudar a qualquer momento.';
+        note.style.cssText = 'font-size:12px;line-height:1.5;color:#475569;background:#f8fafc;border-radius:10px;padding:12px;margin-bottom:16px;';
+        const action = document.createElement('a');
+        action.href = product.url;
+        action.target = '_blank';
+        action.rel = 'sponsored nofollow noopener noreferrer';
+        action.textContent = 'Ver oferta diretamente na Shopee ↗';
+        action.style.cssText = 'display:block;text-align:center;text-decoration:none;background:#ea580c;color:white;font-weight:800;border-radius:10px;padding:13px 16px;font-size:14px;';
+        const footer = document.createElement('p');
+        footer.textContent = 'Você continuará navegando no Pack de Grupos. A oferta será aberta em outra aba.';
+        footer.style.cssText = 'font-size:10px;color:#64748b;text-align:center;margin-top:10px;';
+        panel.append(top, image, title, price, sales, note, action, footer);
         overlay.appendChild(panel);
-        overlay.addEventListener('click', function (event) {
-            if (event.target === overlay) closeShopeeOverlay();
-        });
-        overlay.__packEscapeHandler = function (event) {
-            if (event.key === 'Escape') closeShopeeOverlay();
-        };
+        overlay.addEventListener('click', function(event) { if (event.target === overlay) closeShopeeOverlay(); });
+        overlay.__packEscapeHandler = function(event) { if (event.key === 'Escape') closeShopeeOverlay(); };
         document.addEventListener('keydown', overlay.__packEscapeHandler);
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
         close.focus();
-        return { overlay: overlay, frame: frame, fallbackLink: fallbackLink, status: status };
+        return { action: action };
     }
 
-    document.addEventListener('click', function (event) {
+    document.addEventListener('click', function(event) {
         const link = event.target && event.target.closest ? event.target.closest('a[data-shopee-open]') : null;
         if (!link) return;
         event.preventDefault();
-
-        const fallbackUrl = link.getAttribute('data-affiliate-url') || link.href;
+        const article = link.closest('article');
+        const paragraphs = article ? article.querySelectorAll('p') : [];
+        const product = {
+            url: link.getAttribute('data-affiliate-url') || link.href,
+            image: article && article.querySelector('img') ? article.querySelector('img').src : '',
+            name: paragraphs[0] ? paragraphs[0].textContent.trim() : 'Oferta selecionada',
+            price: paragraphs[1] ? paragraphs[1].textContent.trim() : '',
+            sales: paragraphs[2] ? paragraphs[2].textContent.trim() : ''
+        };
+        const overlayState = openShopeeOverlay(product);
         const productUrl = link.getAttribute('data-product-url') || '';
         const trackingId = link.getAttribute('data-tracking-id') || '';
-
-        // A oferta abre em uma sobreposição dentro da própria página Pack.
-        // Não cria nova guia nem janela do navegador.
-        const overlayState = openShopeeOverlay(fallbackUrl);
-        if (!overlayState) return;
-        overlayState.status.textContent = 'Abrindo oferta da Shopee...';
-
         if (!productUrl || !trackingId) return;
         fetch('/api/shopee-link', {
             method: 'POST',
@@ -356,22 +355,14 @@
             credentials: 'same-origin',
             cache: 'no-store',
             body: JSON.stringify({ productUrl: productUrl, subId: trackingId })
-        }).then(async function (response) {
-            const payload = await response.json().catch(function () { return {}; });
+        }).then(async function(response) {
+            const payload = await response.json().catch(function() { return {}; });
             if (!response.ok || payload.status !== 'success' || !payload.affiliateUrl) {
                 throw new Error(payload.code || 'SHOPEE_LINK_GENERATION_FAILED');
             }
-            const frame = overlayState.frame;
-            if (frame && frame.isConnected) frame.src = payload.affiliateUrl;
-            if (overlayState.fallbackLink) overlayState.fallbackLink.href = payload.affiliateUrl;
-            if (overlayState.status && overlayState.status.isConnected) {
-                overlayState.status.textContent = 'Oferta da Shopee carregada.';
-            }
-        }).catch(function (error) {
-            console.warn('Não foi possível adicionar Sub ID ao link; mantendo link afiliado original.', error.code || error.message);
-            if (overlayState.status && overlayState.status.isConnected) {
-                overlayState.status.textContent = 'Exibindo o link de afiliado original da oferta.';
-            }
+            if (overlayState.action && overlayState.action.isConnected) overlayState.action.href = payload.affiliateUrl;
+        }).catch(function(error) {
+            console.warn('Mantido link de afiliado original da Shopee.', error.code || error.message);
         });
     });
 
