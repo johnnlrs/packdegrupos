@@ -26,7 +26,9 @@ function buildProductQuery(category, state, city) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=600');
+  // Nunca manter respostas de erro em cache: falhas temporárias da Shopee não podem
+  // deixar uma categoria indisponível por uma hora.
+  res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method !== 'GET') {
@@ -94,6 +96,7 @@ module.exports = async function handler(req, res) {
       return { id: String(item.itemId || ''), productName, price, imageUrl, affiliateUrl, sales: Math.max(0, Number(item.sales) || 0) };
     }).filter(Boolean);
 
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=600');
     return res.status(200).json({ status: 'success', source: 'shopee', category: requestedCategory, keyword: CATEGORY_KEYWORDS[requestedCategory] || null, updatedAt: new Date().toISOString(), products });
   } catch (error) {
     console.error('Shopee Affiliate API request failed:', error && error.message ? error.message : 'unknown error');
