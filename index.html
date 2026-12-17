@@ -980,10 +980,37 @@
             window.renderShopeeProducts('Brasil', '', dashboard);
         }
 
+        // Mantém a altura das caixas sincronizada com o conteúdo real,
+        // inclusive quando produtos/imagens são inseridos depois da abertura.
+        const accordionResizeObservers = new WeakMap();
+        const accordionObservedChildren = new WeakMap();
+
         function setAccordionOpenHeight(content) {
             if (!content) return;
             // Não limitar à altura da janela: caixas grandes precisam revelar todos os links.
-            content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+            content.style.maxHeight = (content.scrollHeight + 4) + 'px';
+
+            const innerContent = content.firstElementChild;
+            if (!innerContent || typeof ResizeObserver === 'undefined') return;
+
+            // Reaproveita o observador enquanto o elemento interno for o mesmo.
+            if (accordionObservedChildren.get(content) !== innerContent) {
+                const previousObserver = accordionResizeObservers.get(content);
+                if (previousObserver) previousObserver.disconnect();
+
+                const observer = new ResizeObserver(() => {
+                    if (!content.isConnected) {
+                        observer.disconnect();
+                        return;
+                    }
+                    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                        content.style.maxHeight = (content.scrollHeight + 4) + 'px';
+                    }
+                });
+                observer.observe(innerContent);
+                accordionResizeObservers.set(content, observer);
+                accordionObservedChildren.set(content, innerContent);
+            }
         }
 
         function updateTutorialAccordionHeight() {
