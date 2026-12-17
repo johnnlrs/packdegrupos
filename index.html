@@ -69,12 +69,22 @@
                 max-height: 90vh !important;
             }
         }
-            @keyframes incomeHelpPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 0 rgba(32,199,103,.42); }
-            50% { transform: scale(1.06); box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 12px rgba(32,199,103,0); }
+        @keyframes incomeHelpPulse {
+            0%, 100% { box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 0 rgba(32,199,103,.42); }
+            50% { box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 10px rgba(32,199,103,0); }
+        }
+        @keyframes incomeQuestionMotion {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            35% { transform: translateY(-4px) rotate(-8deg) scale(1.08); }
+            70% { transform: translateY(1px) rotate(7deg) scale(1.03); }
+        }
+        @media (max-width: 640px) {
+            #income-guide-floating-button { right: 12px; bottom: 14px; max-width: 132px; }
+            #income-guide-floating-label { font-size: 10px; line-height: 1.2; }
         }
         @media (prefers-reduced-motion: reduce) {
-            #income-guide-floating-button { animation: none !important; }
+            #income-guide-floating-button .income-guide-question { animation: none !important; }
+            #income-guide-floating-button .income-guide-circle { animation: none !important; }
         }
 </style>
     <!-- SEO/GEO: conteúdo semântico, metadados e Schema.org. llms.txt é publicado no diretório raiz do domínio. -->
@@ -2044,12 +2054,18 @@
     </script>
     <!-- BOTÃO FLUTUANTE DE AJUDA / IDEIAS DE RENDA -->
     <button id="income-guide-floating-button" type="button" onclick="openIncomeGuide()"
-        aria-label="Abrir ideias para ganhar dinheiro com o Pack"
-        title="Como ganhar dinheiro com o Pack"
-        class="fixed bottom-5 right-5 z-[70] w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#20c767] hover:bg-[#18b957] text-white shadow-[0_8px_28px_rgba(0,0,0,.28)] border-[3px] border-white flex items-center justify-center transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-        style="animation: incomeHelpPulse 2s ease-in-out infinite;">
-        <span class="text-[38px] sm:text-[42px] font-black leading-none drop-shadow-sm" aria-hidden="true">?</span>
-        <span class="sr-only">Ajuda: como ganhar dinheiro com o Pack</span>
+        aria-label="Aprenda a ganhar dinheiro com os grupos aqui"
+        title="Aprenda a ganhar dinheiro com os grupos aqui"
+        class="fixed bottom-5 right-5 z-[60] flex flex-col items-center gap-2 w-[148px] sm:w-[164px] text-center rounded-2xl p-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300"
+        style="animation: none;">
+        <span class="income-guide-circle w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#20c767] hover:bg-[#18b957] text-white shadow-[0_8px_28px_rgba(0,0,0,.32)] border-[3px] border-white flex items-center justify-center transition-transform duration-200 hover:scale-110"
+              style="animation: incomeHelpPulse 2s ease-in-out infinite;">
+            <span class="income-guide-question text-[46px] sm:text-[52px] font-black leading-none drop-shadow-sm"
+                  style="animation: incomeQuestionMotion 1.8s ease-in-out infinite;" aria-hidden="true">?</span>
+        </span>
+        <span id="income-guide-floating-label" class="block rounded-xl bg-slate-950/90 text-white font-extrabold text-[11px] sm:text-xs leading-tight px-3 py-2 shadow-lg border border-white/30">
+            Aprenda a ganhar dinheiro com os grupos aqui
+        </span>
     </button>
 
 </body>
