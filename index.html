@@ -829,10 +829,52 @@
             window.renderShopeeProducts('Brasil', '', dashboard);
         }
 
+        const accordionResizeObservers = new WeakMap();
+
         function setAccordionOpenHeight(content) {
             if (!content) return;
             // Não limitar à altura da janela: caixas grandes precisam revelar todos os links.
             content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+            // Recalcula a altura quando imagens, monitores ou conteúdo assíncrono crescem.
+            const inner = content.firstElementChild;
+            if (inner && typeof ResizeObserver !== 'undefined' && !accordionResizeObservers.has(content)) {
+                const observer = new ResizeObserver(() => {
+                    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                        content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+                    }
+                });
+                observer.observe(inner);
+                accordionResizeObservers.set(content, observer);
+            }
+        }
+
+        function refreshPackAccordionHeights(element) {
+            let parent = element && element.closest ? element.closest('.accordion-content') : null;
+            while (parent) {
+                if (parent.style.maxHeight && parent.style.maxHeight !== '0px') {
+                    setAccordionOpenHeight(parent);
+                }
+                parent = parent.parentElement ? parent.parentElement.closest('.accordion-content') : null;
+            }
+        }
+        window.refreshPackAccordionHeights = refreshPackAccordionHeights;
+
+        let accordionMutationFrame = 0;
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            const accordionMutationObserver = new MutationObserver(() => {
+                if (accordionMutationFrame) return;
+                accordionMutationFrame = requestAnimationFrame(() => {
+                    accordionMutationFrame = 0;
+                    const opened = Array.from(document.querySelectorAll('.accordion-content'))
+                        .filter((node) => node.style.maxHeight && node.style.maxHeight !== '0px')
+                        .sort((a, b) => {
+                            const depth = (node) => { let count = 0; while (node && node.parentElement) { count += 1; node = node.parentElement; } return count; };
+                            return depth(b) - depth(a);
+                        });
+                    opened.forEach((node) => setAccordionOpenHeight(node));
+                });
+            });
+            accordionMutationObserver.observe(document.body, { childList: true, subtree: true });
         }
 
         function updateTutorialAccordionHeight() {
