@@ -143,6 +143,20 @@
         </div>
     </div>
 
+    <!-- ACESSO RÁPIDO AO GUIA DE RENDA -->
+    <section class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 px-4 py-5 shadow-inner">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="text-emerald-100 text-xs font-extrabold uppercase tracking-[.18em]">Transforme alcance em oportunidade</p>
+                <h2 class="text-white text-lg md:text-xl font-black mt-1">Aprenda formas práticas de ganhar dinheiro com o Pack</h2>
+                <p class="text-emerald-50 text-sm mt-1">Veja duas estratégias e um passo a passo para começar.</p>
+            </div>
+            <button type="button" onclick="openIncomeGuide()" class="shrink-0 inline-flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition focus:outline-none focus:ring-4 focus:ring-white/40">
+                <span aria-hidden="true">💰</span> Ver ideias para ganhar dinheiro
+            </button>
+        </div>
+    </section>
+
     <!-- AVISO DE ASSINATURA PAUSADA -->
     <div id="hold-banner" class="hidden bg-amber-500 text-amber-950 font-medium px-4 py-3 text-center shadow-inner">
         ⚠️ <strong>Assinatura em Pausa:</strong> Sua conta está temporariamente suspensa. A expansão de caixas e o acesso aos links estão bloqueados.
@@ -422,6 +436,119 @@
                 <button type="button" onclick="hideLockModal()" class="w-full bg-slate-900 text-white font-medium text-sm py-2 rounded-xl hover:bg-slate-800 transition">
                     Entendido
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIA VISUAL: COMO GANHAR DINHEIRO COM O PACK -->
+    <div id="income-guide-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-2 sm:p-4"
+         role="dialog" aria-modal="true" aria-labelledby="income-guide-title" aria-describedby="income-guide-description"
+         onclick="if(event.target === this) closeIncomeGuide()">
+        <div class="relative flex flex-col bg-slate-50 rounded-2xl sm:rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
+             style="width:70vw;height:80vh;max-width:1100px;max-height:820px;min-width:0">
+            <header class="shrink-0 bg-slate-950 text-white px-5 sm:px-8 py-5 sm:py-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-emerald-400 text-[10px] sm:text-xs font-black uppercase tracking-[.2em]">Guia prático de oportunidades</p>
+                        <h2 id="income-guide-title" class="text-xl sm:text-2xl md:text-3xl font-black mt-1">Como ganhar dinheiro com o Pack de Grupos</h2>
+                        <p id="income-guide-description" class="text-slate-300 text-xs sm:text-sm mt-2 max-w-3xl">Use os grupos para divulgar ofertas e encontre produtos com potencial para promover como afiliado.</p>
+                    </div>
+                    <button type="button" onclick="closeIncomeGuide()" aria-label="Fechar guia" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-3xl leading-none transition">×</button>
+                </div>
+            </header>
+
+            <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 md:p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- ESTRATÉGIA 1 -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 sm:p-5">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center rounded-full bg-blue-100 text-blue-800 px-3 py-1 text-[10px] font-black uppercase tracking-wider">Estratégia 01</span>
+                                <span class="text-blue-700 text-xs font-bold">Venda direta</span>
+                            </div>
+                            <div class="grid grid-cols-[1fr_112px] sm:grid-cols-[1fr_140px] gap-2 items-center mt-3">
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">Divulgue produtos e serviços nos grupos</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-2">Encontre pessoas da sua região ou alcance públicos de todo o Brasil.</p>
+                                </div>
+                                <svg viewBox="0 0 180 150" role="img" aria-label="Ilustração de pessoas conectadas em grupos de conversa" class="w-full h-auto">
+                                    <circle cx="90" cy="74" r="65" fill="#dbeafe"/>
+                                    <path d="M40 111c3-23 17-35 36-35s33 12 36 35" fill="#2563eb"/>
+                                    <circle cx="76" cy="54" r="17" fill="#f2b48d"/>
+                                    <path d="M58 51c1-17 30-25 39-4-9-5-20-7-39 4" fill="#1e3a8a"/>
+                                    <path d="M94 120c2-18 13-28 29-28s27 10 29 28" fill="#0f766e"/>
+                                    <circle cx="123" cy="76" r="13" fill="#e9a77e"/>
+                                    <path d="M110 73c2-14 23-20 30-2-9-4-18-5-30 2" fill="#334155"/>
+                                    <rect x="103" y="18" width="63" height="35" rx="10" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
+                                    <path d="M115 30h38M115 39h25" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                                    <path d="M103 43l-7 9 15-2" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/>
+                                    <circle cx="37" cy="36" r="7" fill="#fbbf24"/>
+                                    <path d="M25 17l4 7m16-8-4 7" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-4 sm:p-5 flex-1">
+                            <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider mb-3">Passo a passo</h4>
+                            <ol class="space-y-3">
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black">1</span><div><p class="text-sm font-bold text-slate-800">Escolha onde divulgar</p><p class="text-xs text-slate-600 mt-0.5">Use o Pack para encontrar grupos da sua cidade, região ou de outros estados.</p></div></li>
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black">2</span><div><p class="text-sm font-bold text-slate-800">Defina o que vai oferecer</p><p class="text-xs text-slate-600 mt-0.5">Pode ser um produto físico, digital ou serviço que você venda ou preste.</p></div></li>
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black">3</span><div><p class="text-sm font-bold text-slate-800">Monte uma divulgação atrativa</p><p class="text-xs text-slate-600 mt-0.5">Use foto verdadeira, benefício, preço ou orçamento e uma forma simples de contato.</p></div></li>
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black">4</span><div><p class="text-sm font-bold text-slate-800">Converse e acompanhe</p><p class="text-xs text-slate-600 mt-0.5">Responda dúvidas, acompanhe interessados e melhore sua oferta conforme o retorno.</p></div></li>
+                            </ol>
+                            <div class="mt-4 rounded-xl bg-blue-50 border border-blue-100 p-3">
+                                <p class="text-xs text-blue-900"><strong>Dica:</strong> adapte a mensagem ao público de cada grupo e respeite as regras de divulgação. Evite spam e publicações repetitivas.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ESTRATÉGIA 2 -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-gradient-to-br from-emerald-50 to-lime-50 p-4 sm:p-5">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-[10px] font-black uppercase tracking-wider">Estratégia 02</span>
+                                <span class="text-emerald-700 text-xs font-bold">Marketing de afiliados</span>
+                            </div>
+                            <div class="grid grid-cols-[1fr_112px] sm:grid-cols-[1fr_140px] gap-2 items-center mt-3">
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">Promova produtos da Shopee como afiliado</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-2">Use os destaques e o Monitor Nacional para encontrar ideias de produtos.</p>
+                                </div>
+                                <svg viewBox="0 0 180 150" role="img" aria-label="Ilustração de caixa de produto, sacola e comissão" class="w-full h-auto">
+                                    <circle cx="90" cy="75" r="65" fill="#d1fae5"/>
+                                    <path d="M43 61l45-22 49 22-47 24z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M43 61v48l47 25V85z" fill="#f59e0b" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M137 61v48l-47 25V85z" fill="#d97706" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M78 45l48 24M90 85v49" stroke="#fff7ed" stroke-width="5"/>
+                                    <rect x="105" y="15" width="59" height="38" rx="10" fill="#fff" stroke="#6ee7b7" stroke-width="2"/>
+                                    <path d="M118 28h32M118 38h20" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+                                    <circle cx="43" cy="35" r="16" fill="#059669"/>
+                                    <path d="M43 25v20m-7-14c0-5 14-5 14 0s-14 5-14 10 14 5 14 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-4 sm:p-5 flex-1">
+                            <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider mb-3">Passo a passo</h4>
+                            <ol class="space-y-3">
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">1</span><div><p class="text-sm font-bold text-slate-800">Encontre produtos com potencial</p><p class="text-xs text-slate-600 mt-0.5">Consulte os produtos em destaque nas caixas e no Monitor Nacional do Pack.</p></div></li>
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">2</span><div><p class="text-sm font-bold text-slate-800">Entre no programa de afiliados</p><p class="text-xs text-slate-600 mt-0.5">Faça seu cadastro pelos canais oficiais da Shopee e confira os requisitos e as regras vigentes.</p></div></li>
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">3</span><div><p class="text-sm font-bold text-slate-800">Gere seu próprio link de afiliado</p><p class="text-xs text-slate-600 mt-0.5">Use o link rastreável fornecido pela plataforma para cada produto que decidir divulgar.</p></div></li>
+                                <li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">4</span><div><p class="text-sm font-bold text-slate-800">Divulgue e acompanhe resultados</p><p class="text-xs text-slate-600 mt-0.5">Compartilhe seu link nos grupos adequados e acompanhe cliques, pedidos e comissões no painel de afiliado.</p></div></li>
+                            </ol>
+                            <div class="mt-4 rounded-xl bg-emerald-50 border border-emerald-100 p-3">
+                                <p class="text-xs text-emerald-950"><strong>Importante:</strong> divulgue sempre seu próprio link de afiliado. A comissão depende das regras da Shopee, da elegibilidade do pedido e da confirmação da compra.</p>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="mt-4 sm:mt-5 rounded-2xl bg-slate-900 text-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-3 justify-between">
+                    <div>
+                        <p class="font-black text-sm sm:text-base">O segredo é testar, medir e melhorar.</p>
+                        <p class="text-xs text-slate-300 mt-1">Comece com uma oferta, escolha grupos relevantes e acompanhe o que gera conversas e vendas.</p>
+                    </div>
+                    <button type="button" onclick="closeIncomeGuide(); document.getElementById('dynamic-blocks-container')?.scrollIntoView({behavior:'smooth',block:'start'});" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl transition">Explorar grupos no Pack</button>
+                </div>
+                <p class="text-[10px] text-slate-500 text-center mt-3">O Pack oferece ferramentas e oportunidades de divulgação, mas não garante vendas, renda ou comissões. Os resultados variam conforme oferta, público, estratégia e regras de cada plataforma.</p>
             </div>
         </div>
     </div>
@@ -1848,6 +1975,31 @@
                 showToast('Usuário excluído.', 'ℹ️');
             } catch (error) { showToast('Falha ao excluir: ' + error.message, '❌'); }
         }
+
+        let incomeGuidePreviousOverflow = '';
+
+        function openIncomeGuide() {
+            const modal = document.getElementById('income-guide-modal');
+            if (!modal) return;
+            incomeGuidePreviousOverflow = document.body.style.overflow;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            const closeButton = modal.querySelector('button[aria-label="Fechar guia"]');
+            if (closeButton) closeButton.focus();
+        }
+
+        function closeIncomeGuide() {
+            const modal = document.getElementById('income-guide-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = incomeGuidePreviousOverflow;
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeIncomeGuide();
+        });
 
         function showToast(message, icon = "⚠️") {
             const toast = document.getElementById('custom-toast');
