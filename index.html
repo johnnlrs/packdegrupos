@@ -69,7 +69,14 @@
                 max-height: 90vh !important;
             }
         }
-    </style>
+            @keyframes incomeHelpPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 0 rgba(32,199,103,.42); }
+            50% { transform: scale(1.06); box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 12px rgba(32,199,103,0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #income-guide-floating-button { animation: none !important; }
+        }
+</style>
     <!-- SEO/GEO: conteúdo semântico, metadados e Schema.org. llms.txt é publicado no diretório raiz do domínio. -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -2035,5 +2042,15 @@
         }
 
     </script>
+    <!-- BOTÃO FLUTUANTE DE AJUDA / IDEIAS DE RENDA -->
+    <button id="income-guide-floating-button" type="button" onclick="openIncomeGuide()"
+        aria-label="Abrir ideias para ganhar dinheiro com o Pack"
+        title="Como ganhar dinheiro com o Pack"
+        class="fixed bottom-5 right-5 z-[70] w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#20c767] hover:bg-[#18b957] text-white shadow-[0_8px_28px_rgba(0,0,0,.28)] border-[3px] border-white flex items-center justify-center transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+        style="animation: incomeHelpPulse 2s ease-in-out infinite;">
+        <span class="text-[38px] sm:text-[42px] font-black leading-none drop-shadow-sm" aria-hidden="true">?</span>
+        <span class="sr-only">Ajuda: como ganhar dinheiro com o Pack</span>
+    </button>
+
 </body>
 </html>
